@@ -286,7 +286,12 @@ function renderStock(){let q=($('stockSearch')?.value||'').toLocaleLowerCase('tr
 function adjustProduct(id){let x=db.stock.find(y=>y.id===id);let qty=prompt('Yeni stok adedi:',x.qty);if(qty===null)return;let price=prompt('Yeni birim alış fiyatı ('+x.currency+'):',x.price);if(price===null)return;let oldQty=Number(x.qty)||0,newQty=Number(qty),newPrice=Number(price);if(newQty<0||newPrice<0){alert('Negatif değer kullanılamaz.');return}let rate=currencyRate(x.currency||'TRY');if(newQty>oldQty)addMovement(x,newQty-oldQty,newPrice,x.currency||'TRY',rate,today(),'Manuel stok düzeltme');x.qty=newQty;x.price=newPrice;x.tlCost=newPrice*rate;save();renderStock()}
 function deleteProduct(id){if(confirm('Ürün kartı ve stok kaydı silinsin mi?')){db.stock=db.stock.filter(x=>x.id!==id);save();renderStock()}}
 function refresh(){let inc=db.income.reduce((s,x)=>s+x.amount,0),ex=db.expense.reduce((s,x)=>s+x.amount,0);$('kIncome').textContent=money(inc);$('kExpense').textContent=money(ex);$('kNet').textContent=money(inc-ex);$('kNet').className='value '+(inc-ex>=0?'positive':'negative');$('kStock').textContent=db.stock.reduce((s,x)=>s+x.qty,0);$('exCategory').innerHTML=db.categories.map(x=>`<option>${esc(x)}</option>`).join('');if(!$('income').classList.contains('hidden'))renderTable('income');if(!$('expense').classList.contains('hidden'))renderTable('expense');if(!$('stock').classList.contains('hidden'))renderStock();if(!$('archive').classList.contains('hidden'))renderArchives();drawOverview()}
-function manageCategories(){let current=db.categories.join(', '),v=prompt('Gider kalemlerini virgülle ayırarak düzenle:',current);if(v===null)return;db.categories=v.split(',').map(x=>x.trim()).filter(Boolean);save()}
+function manageCategories(){renderExpenseCategoryManager();$('expenseCategoryModal').style.display='flex'}
+function closeExpenseCategoryManager(){$('expenseCategoryModal').style.display='none'}
+function renderExpenseCategoryManager(){let el=$('expenseCategoryList');if(!el)return;el.innerHTML=(db.categories||[]).map((name,i)=>`<div class="category-row"><input id="expenseCatEdit${i}" value="${esc(name)}" aria-label="Gider kalemi adı"><button class="btn" onclick="renameExpenseCategory(${i})">Kaydet</button><button class="btn danger" onclick="deleteExpenseCategory(${i})">Sil</button></div>`).join('')||'<div class="muted">Henüz gider kalemi yok. Yukarıdan yeni kalem ekleyebilirsin.</div>'}
+function addExpenseCategory(){let input=$('newExpenseCategory'),name=(input.value||'').trim();if(!name)return;if((db.categories||[]).some(x=>x.toLocaleLowerCase('tr')===name.toLocaleLowerCase('tr'))){alert('Bu gider kalemi zaten var.');return}db.categories.push(name);save();input.value='';renderExpenseCategoryManager()}
+function renameExpenseCategory(i){let input=$('expenseCatEdit'+i),name=(input.value||'').trim();if(!name){alert('Gider kalemi adı boş olamaz.');return}if(db.categories.some((x,j)=>j!==i&&x.toLocaleLowerCase('tr')===name.toLocaleLowerCase('tr'))){alert('Bu isimde başka bir kalem zaten var.');return}let old=db.categories[i];db.categories[i]=name;db.expense.forEach(x=>{if(x.category===old)x.category=name});save();renderExpenseCategoryManager()}
+function deleteExpenseCategory(i){let name=db.categories[i];if(!confirm('"'+name+'" kalemi yeni gider kayıtlarından kaldırılsın mı? Geçmiş kayıtlar korunur.'))return;db.categories.splice(i,1);save();renderExpenseCategoryManager()}
 
 function downloadBlob(blob,name){let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500)}
 function exportCSV(type){let rows=type==='all'?[...db.income.map(x=>({...x,type:'Gelir'})),...db.expense.map(x=>({...x,type:'Gider'}))]:type==='stock'?db.stock:type==='income'?db.income:db.expense;let data=rows.map(x=>type==='stock'?{Ürün:x.name,Kategori:x.category,Adet:x.qty,'Son alış fiyatı':x.price,ParaBirimi:x.currency,'TL birim maliyet':x.tlCost,'Satış fiyatı':x.sale}:{Tür:x.type||type,Tarih:x.date,Branş_veya_Kalem:x.category,Açıklama:x.note,Tutar_TL:x.amount});let csv='\ufeff'+[Object.keys(data[0]||{Bilgi:'Kayıt yok'}).join(';'),...data.map(o=>Object.values(o).map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';'))].join('\n');downloadBlob(new Blob([csv],{type:'text/csv;charset=utf-8'}),'rockjazz-'+type+'-'+today()+'.csv')}
@@ -402,5 +407,25 @@ setSyncStatus('Yerel kayıt · Bulut bağlantısı hazırlanıyor');
 startFirebaseDeviceAuth();
 // Güncel USD/TRY ve EUR/TRY referans kurları otomatik alınır; saatlik yenilenir.
 fetchLiveRates(false);setInterval(()=>{if(rateMode==='auto')fetchLiveRates(false)},60*60*1000);
-</script></body></htmlasync function createCloudBackupFromButton(){let btn=document.querySelector('#archive .btn.primary');if(btn){btn.disabled=true;btn.textContent='Yedek hazırlanıyor…'}try{let item=await createCloudBackup('manual');alert('Bulut yedeği başarıyla tamamlandı: '+item.dateTR+' '+item.time)}catch(e){alert('Bulut yedeği alınamadı: '+e.message)}finally{if(btn){btn.disabled=false;btn.textContent='☁ ŞİMDİ YEDEKLE'}}}
+</script>
+
+<div id="expenseCategoryModal" class="modal-overlay" style="display:none" onclick="if(event.target===this)closeExpenseCategoryManager()">
+ <div class="modal-card">
+  <div class="modal-head"><div><h2 style="margin:0">Gider Kalemlerini Yönet</h2><div class="muted" style="margin-top:5px">Kalem ekle, adını değiştir veya artık kullanmadıklarını kaldır.</div></div><button class="btn" onclick="closeExpenseCategoryManager()">Kapat ✕</button></div>
+  <div class="category-add"><input id="newExpenseCategory" placeholder="Yeni gider kalemi yaz (örn. Elektrik)" onkeydown="if(event.key==='Enter')addExpenseCategory()"><button class="btn primary" onclick="addExpenseCategory()">+ Ekle</button></div>
+  <div id="expenseCategoryList" class="category-list"></div>
+  <div class="muted" style="font-size:12px;margin-top:12px">Bir kalemi silmek geçmiş gider kayıtlarını silmez; yalnızca yeni kayıt seçeneklerinden kaldırır.</div>
+ </div>
+</div>
+<style>
+.modal-overlay{position:fixed;inset:0;background:rgba(12,23,40,.58);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px}
+.modal-card{background:#fff;border-radius:16px;padding:20px;width:min(560px,100%);max-height:85vh;overflow:auto;box-shadow:0 20px 60px #0003}
+.modal-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:18px}
+.category-add{display:flex;gap:8px;margin-bottom:14px}.category-add input{flex:1}
+.category-list{display:flex;flex-direction:column;gap:8px}
+.category-row{display:flex;align-items:center;gap:8px;border:1px solid #e2e8f0;border-radius:10px;padding:9px}
+.category-row input{flex:1}.category-row .btn{white-space:nowrap}
+@media(max-width:520px){.modal-card{padding:14px}.category-row{flex-wrap:wrap}.category-row input{flex-basis:100%}.category-add{flex-wrap:wrap}.category-add button{width:100%}}
+</style>
+</body></htmlasync function createCloudBackupFromButton(){let btn=document.querySelector('#archive .btn.primary');if(btn){btn.disabled=true;btn.textContent='Yedek hazırlanıyor…'}try{let item=await createCloudBackup('manual');alert('Bulut yedeği başarıyla tamamlandı: '+item.dateTR+' '+item.time)}catch(e){alert('Bulut yedeği alınamadı: '+e.message)}finally{if(btn){btn.disabled=false;btn.textContent='☁ ŞİMDİ YEDEKLE'}}}
 >
