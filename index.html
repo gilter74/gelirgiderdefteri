@@ -31,6 +31,21 @@ canvas{max-height:260px}.empty{text-align:center;color:var(--muted);padding:30px
 </head>
 <body>
 <div id="deviceGate" style="display:none!important" aria-hidden="true"></div>
+<div id="sharedLogin" style="display:none;position:fixed;inset:0;z-index:99999;background:rgba(8,12,24,.96);align-items:center;justify-content:center;padding:20px">
+ <div style="width:min(420px,100%);background:#111b2d;border:1px solid #b99550;border-radius:18px;padding:28px;color:#f7f4ed;box-shadow:0 20px 70px #0008">
+  <div style="font-size:13px;letter-spacing:3px;color:#d7b66e;margin-bottom:10px">ROCKJAZZ • ORTAK HESAP</div>
+  <h2 style="margin:0 0 8px">Güvenli Giriş</h2>
+  <p style="color:#b8c1d1;font-size:13px;line-height:1.6">Ortak muhasebe kayıtlarına erişmek için hesabınızla giriş yapın. Bu cihazda oturumunuz açık kalır.</p>
+  <form id="sharedLoginForm">
+   <label style="display:block;margin:16px 0 6px">E-posta</label>
+   <input id="sharedEmail" type="email" autocomplete="username" value="gilter74@gmail.com" required style="width:100%;box-sizing:border-box;padding:13px;border-radius:9px;border:1px solid #526078;background:#0b1424;color:white">
+   <label style="display:block;margin:14px 0 6px">Şifre</label>
+   <input id="sharedPassword" type="password" autocomplete="current-password" required style="width:100%;box-sizing:border-box;padding:13px;border-radius:9px;border:1px solid #526078;background:#0b1424;color:white">
+   <button id="sharedLoginButton" type="submit" style="width:100%;margin-top:18px;padding:13px;border:0;border-radius:9px;background:#c7a45d;color:#111;font-weight:700;cursor:pointer">Giriş Yap</button>
+   <div id="sharedLoginError" style="color:#ffb4a9;font-size:13px;margin-top:12px"></div>
+  </form>
+ </div>
+</div>
 <header><div class="brand"><div class="logo">RJ</div><div>ROCKJAZZ <small style="display:block;font-size:10px;letter-spacing:2px">İŞLETME YÖNETİMİ</small></div></div><div><span class="pill" id="syncStatus">Açılıyor…</span></div></header>
 <div class="layout">
 <aside><div class="navlabel">YÖNETİM</div><nav id="nav">
@@ -72,8 +87,12 @@ canvas{max-height:260px}.empty{text-align:center;color:var(--muted);padding:30px
 <section id="reports" class="page hidden"><div class="panel"><h2>Rapor dönemi</h2><div class="toolbar"><div><label>Başlangıç</label><input type="date" id="rFrom"></div><div><label>Bitiş</label><input type="date" id="rTo"></div><button class="btn primary" onclick="renderReports()">Raporu oluştur</button><button class="btn" onclick="exportReport('xlsx')">Excel indir</button><button class="btn" onclick="exportReport('csv')">CSV indir</button><button class="btn" onclick="exportReport('json')">JSON indir</button></div><div class="cards"><div class="card"><div class="kpi">DÖNEM GELİRİ</div><div class="value positive" id="rIncome">₺0</div></div><div class="card"><div class="kpi">DÖNEM GİDERİ</div><div class="value negative" id="rExpense">₺0</div></div><div class="card"><div class="kpi">NET SONUÇ</div><div class="value" id="rNet">₺0</div></div><div class="card"><div class="kpi">STOK MALİYETİ</div><div class="value" id="rCost">₺0</div></div></div><div class="grid2"><div class="panel"><h2>Branş bazında gelir</h2><canvas id="branchChart"></canvas></div><div class="panel"><h2>Gelir / gider</h2><canvas id="reportChart"></canvas></div></div></div></section>
 <section id="archive" class="page hidden"><div class="panel"><h2>Ay seç ve arşivle</h2><p class="muted">Arşiv, seçtiğin ayın o andaki kayıt görüntüsünü saklar. Aynı ay yeniden arşivlendiğinde ilgili bölümün görüntüsü güncellenir.</p><div class="toolbar"><div><label>Arşivlenecek ay</label><input type="month" id="archiveMonth"></div></div><div style="display:flex;gap:18px;flex-wrap:wrap;margin:12px 0"><label><input type="checkbox" id="aSummary" checked style="width:auto"> Özet</label><label><input type="checkbox" id="aIncome" checked style="width:auto"> Gelir</label><label><input type="checkbox" id="aExpense" checked style="width:auto"> Gider</label><label><input type="checkbox" id="aStock" checked style="width:auto"> Stok</label></div><button class="btn primary" onclick="archiveMonth()">Seçili ayı arşivle</button></div><div class="panel" style="margin-top:16px"><h2>Arşivlerim</h2><div id="archiveTable" class="tablewrap"></div></div></section>
 <section id="settings" class="page hidden"><div class="panel"><h2>İşletme ayarları</h2><div class="formgrid"><div class="field"><label>İşletme adı</label><input id="businessName" value="RockJazz Müzik Aletleri"></div><div class="field"><label>Varsayılan KDV (%)</label><input id="vatRate" type="number" value="20"></div><div class="field"><label>USD/TL kuru (otomatik veya manuel)</label><input id="setUsd" type="number" min="0" step=".0001" value="50.6692"></div><div class="field"><label>EUR/TL kuru (otomatik veya manuel)</label><input id="setEur" type="number" min="0" step=".0001" value="58"></div></div><div class="actions"><button class="btn primary" onclick="saveSettings()">Ayarları ve elle girilen kurları kaydet</button><button class="btn" onclick="fetchLiveRates(true)">Güncel kurları otomatik getir</button><button class="btn" onclick="backupXLSX()">Tüm verileri Excel yedekle</button><button class="btn" onclick="backupCSV()">Tüm verileri CSV yedekle</button><button class="btn" onclick="backupJSON()">Tüm verileri JSON yedekle</button><label class="btn">Yedek geri yükle<input type="file" accept=".json,application/json" onchange="restoreJSON(event)" hidden></label></div><hr style="border:0;border-top:1px solid var(--line);margin:18px 0"><h2>Otomatik yedekleme ve yedek arşivi</h2><div class="notice">Günlük 18:00 · Cumartesi 16:30 · Ayın son günü 23:50. Otomatik yedekler bu tarayıcıdaki arşive Excel, CSV ve JSON olarak kaydedilir. İstediğin zaman elle de yedek oluşturabilirsin.</div><div class="actions"><button class="btn primary" onclick="createManualBackup()">Şimdi yedekle</button><button class="btn" onclick="renderBackupArchive()">Yedek arşivini yenile</button></div><div id="backupArchiveTable" class="tablewrap" style="margin-top:12px"></div><p class="muted">Otomatik zamanlama yalnızca program ilgili cihazda açıkken çalışır. Tarayıcı kapalıysa o saatte yedek alamaz; tekrar açıldığında kaçırılan son zaman dilimi için telafi yedeği oluşturur. Cihazlar arasında ortak yedek için Firebase bulut bağlantısı gerekir.</p><p class="muted">Bulut bağlantısı etkin. Yine de düzenli dışa aktarma yedeği almanı öneririz.</p></div>
-<div class="panel" style="margin-top:16px"><h2>Bu cihazın kimliği</h2><p class="muted">Bu alan yalnızca yeni bir cihazı bir defaya mahsus ortak buluta bağlamak için kullanılır. Cihaz onaylanana kadar program yerel kayıt modunda çalışır.</p><textarea id="currentDeviceUid" readonly placeholder="Bağlantı kurulunca cihaz kimliği burada görünür" style="min-height:58px;font:12px monospace"></textarea><div class="actions"><button class="btn" onclick="copyCurrentDeviceUid()">Cihaz kimliğini kopyala</button></div></div>
-<div class="panel" style="margin-top:16px"><h2>Yetkili cihazlar</h2><div class="notice">En az 5 bilgisayar ve 2 telefon için tasarlanmıştır. Yeni cihaz programı doğrudan açar. Ortak bulut verisine erişmesi için Ayarlar bölümündeki cihaz kimliğini bir kez kopyalayıp bu ana yönetici bilgisayarında yetkilendir. Firebase Console’a tekrar girmen gerekmez; onaylanan cihaz sonraki açılışlarda otomatik tanınır.</div><div class="formgrid"><div class="field full"><label>Yeni cihaz kimliği (yeni cihaz ekranından kopyala)</label><input id="newDeviceUid" placeholder="Yeni cihaz ekranındaki kimliği yapıştır"></div><div class="field"><label>Cihaz adı</label><input id="newDeviceLabel" placeholder="Örn. Ofis bilgisayarı 2 / Telefon"></div></div><div class="actions"><button class="btn primary" onclick="approveNewDevice()">Cihazı yetkilendir</button><button class="btn" onclick="renderDeviceManager()">Listeyi yenile</button></div><div id="deviceManagerList" class="tablewrap" style="margin-top:14px"><div class="muted">Cihaz listesi yükleniyor…</div></div><p class="muted">Bu yönetim bölümü yalnızca ilk onaylanan ana yönetici bilgisayarında kullanılabilir. Yeni cihaz eklemek ve erişimini kapatmak için Firebase Console’a gitmen gerekmez. Ana yönetici bilgisayarının tarayıcı verilerini silme; bu cihaz yönetici anahtarıdır.</p></div></section>
+<div class="panel" style="margin-top:16px"><h2>Ortak Bulut Hesabı</h2>
+<p class="muted">Bu program, RockJazz ortak hesabıyla giriş yapılan tüm cihazlarda aynı gelir, gider, stok ve arşiv kayıtlarını kullanır.</p>
+<div class="notice" id="accountInfo">Hesap bilgisi yükleniyor…</div>
+<div class="actions"><button class="btn" onclick="logoutSharedAccount()">Bu cihazdan çıkış yap</button></div>
+<p class="muted">Güvenlik için cihaz kimliği kopyalama ve tek tek cihaz yetkilendirme sistemi kaldırılmıştır. Hesap şifrenizi kimseyle paylaşmayın.</p></div>
+</section>
 </main></div>
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script><script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
@@ -86,34 +105,64 @@ const ADMIN_DEVICE_UID="RYKhsQ1GgBWezTBiqAwsw8htafC2";
 function save(){localStorage.setItem('rj_accounting_v1',JSON.stringify(db));refresh();if(cloudReady&&cloudDb){clearTimeout(cloudSaveTimer);cloudSaveTimer=setTimeout(()=>cloudDb.collection('appData').doc('main').set({data:db,updatedAt:firebase.firestore.FieldValue.serverTimestamp()}).catch(e=>{console.error('Bulut kaydı başarısız',e);setDeviceStatus('Bulut kaydı yapılamadı: '+e.message)}),500)}}
 function setDeviceStatus(msg){let el=$('deviceStatus');if(el)el.textContent=msg}
 function copyDeviceUid(){if(!deviceUidValue)return;navigator.clipboard?.writeText(deviceUidValue).then(()=>alert('Cihaz kimliği kopyalandı.')).catch(()=>{ $('deviceUid').select();document.execCommand('copy');alert('Cihaz kimliği kopyalandı.')})}
-async function checkDeviceApproval(){
- try{
-  if(!deviceAuth||!deviceUidValue)return;
-  $('deviceGate').style.display='none';
-  $('currentDeviceUid') && ($('currentDeviceUid').value=deviceUidValue);
-  setSyncStatus('Bağlantı kontrol ediliyor…');
-  let snap=await cloudDb.collection('authorizedDevices').doc(deviceUidValue).get();
-  if(!snap.exists||snap.data()?.enabled!==true){
-   cloudReady=false;
-   setSyncStatus('Yerel kayıt · Bulut için cihaz onayı gerekli');
-   console.info('Bu cihaz henüz bulut erişimi için onaylı değil; yerel kayıt modu açık.');
-   return;
-  }
-  let cloudSnap=await cloudDb.collection('appData').doc('main').get();
-  if(cloudSnap.exists&&cloudSnap.data()?.data){db=cloudSnap.data().data;db.stockMovements||=[];db.invoices||=[];db.stock||=[];db.archives||=[];localStorage.setItem('rj_accounting_v1',JSON.stringify(db));}
-  else {await cloudDb.collection('appData').doc('main').set({data:db,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});}
-  cloudReady=true;setSyncStatus('Bulut senkronizasyonu aktif');refreshAll();
-  cloudDb.collection('appData').doc('main').onSnapshot(s=>{if(!s.exists||s.metadata.hasPendingWrites)return;let remote=s.data()?.data;if(!remote)return;db=remote;db.stockMovements||=[];db.invoices||=[];db.stock||=[];db.archives||=[];localStorage.setItem('rj_accounting_v1',JSON.stringify(db));refreshAll()},e=>{console.error('Bulut dinleme hatası',e);setSyncStatus('Bulut bağlantısı kesildi · Yerel kayıt açık')});
- }catch(e){console.error(e);cloudReady=false;setSyncStatus('Çevrimdışı / yerel kayıt modu');}
-}
 function setSyncStatus(msg){let el=$('syncStatus');if(el)el.textContent=msg}
-function copyCurrentDeviceUid(){let v=$('currentDeviceUid')?.value||deviceUidValue||'';if(!v){alert('Cihaz kimliği henüz oluşturulmadı.');return}navigator.clipboard?.writeText(v).then(()=>alert('Cihaz kimliği kopyalandı.')).catch(()=>{let el=$('currentDeviceUid');el.value=v;el.select();document.execCommand('copy');alert('Cihaz kimliği kopyalandı.')})}
-
-async function renderDeviceManager(){const el=$("deviceManagerList");if(!el)return;if(!cloudReady||deviceUidValue!==ADMIN_DEVICE_UID){el.innerHTML='<div class="notice">Cihaz yönetimi yalnızca ilk onaylanan ana yönetici bilgisayarında kullanılabilir.</div>';return}try{const snap=await cloudDb.collection("authorizedDevices").get(),rows=[];snap.forEach(d=>{const v=d.data()||{};rows.push({uid:d.id,label:v.label||"Cihaz",enabled:v.enabled===true})});const active=rows.filter(x=>x.enabled).length;el.innerHTML=`<div class="notice">Yetkili cihaz: <b>${active} aktif</b> / ${rows.length} kayıtlı. 5 bilgisayar + 2 telefon ve daha fazlası desteklenir.</div>`+(rows.length?`<table><thead><tr><th>CİHAZ ADI</th><th>KİMLİK</th><th>DURUM</th><th>İŞLEM</th></tr></thead><tbody>${rows.map(x=>`<tr><td>${esc(x.label)}</td><td style="font-family:monospace;font-size:11px;word-break:break-all">${esc(x.uid)}</td><td>${x.enabled?"Aktif":"Kapalı"}</td><td>${x.uid===ADMIN_DEVICE_UID?'<span class="pill">Ana yönetici</span>':`<button class="btn ${x.enabled?"danger":"primary"}" onclick="toggleDevice('${x.uid}',${!x.enabled})">${x.enabled?"Erişimi kapat":"Etkinleştir"}</button>`}</td></tr>`).join("")}</tbody></table>`:'<div class="empty">Henüz cihaz yok.</div>')}catch(e){el.innerHTML='<div class="notice">Liste okunamadı: '+esc(e.message)+'</div>'}}
-async function approveNewDevice(){if(deviceUidValue!==ADMIN_DEVICE_UID){alert("Yalnızca ana yönetici bilgisayarından cihaz eklenebilir.");return}const uid=$("newDeviceUid").value.trim(),label=$("newDeviceLabel").value.trim()||"Yetkili cihaz";if(!/^[A-Za-z0-9_-]{20,100}$/.test(uid)){alert("Cihaz kimliğini kontrol et.");return}try{await cloudDb.collection("authorizedDevices").doc(uid).set({enabled:true,label,createdAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});$("newDeviceUid").value="";$("newDeviceLabel").value="";await renderDeviceManager();alert("Cihaz yetkilendirildi. Yeni cihazda sayfayı yenile.")}catch(e){alert("Yetkilendirme başarısız: "+e.message)}}
-async function toggleDevice(uid,enabled){if(deviceUidValue!==ADMIN_DEVICE_UID||uid===ADMIN_DEVICE_UID){alert("Ana yönetici cihazı buradan kapatılamaz.");return}if(!confirm(enabled?"Cihaz yeniden açılsın mı?":"Bu cihazın erişimi kapatılsın mı?"))return;try{await cloudDb.collection("authorizedDevices").doc(uid).set({enabled},{merge:true});await renderDeviceManager()}catch(e){alert("İşlem başarısız: "+e.message)}}
-async function startFirebaseDeviceAuth(){try{const firebaseConfig={apiKey:'AIzaSyAGmUYsKXivX8-d4nB1Zx14ceAqHK5DH30',authDomain:'gelirgiderdefteri-fe207.firebaseapp.com',projectId:'gelirgiderdefteri-fe207',storageBucket:'gelirgiderdefteri-fe207.firebasestorage.app',messagingSenderId:'568920660936',appId:'1:568920660936:web:2c86e75bd39fd1d9dc7efd'};if(!firebase.apps.length)firebase.initializeApp(firebaseConfig);cloudDb=firebase.firestore();deviceAuth=firebase.auth();await deviceAuth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);let result=deviceAuth.currentUser?{user:deviceAuth.currentUser}:await deviceAuth.signInAnonymously();deviceUidValue=result.user.uid;if($('currentDeviceUid'))$('currentDeviceUid').value=deviceUidValue;await checkDeviceApproval()}catch(e){console.error(e);cloudReady=false;setSyncStatus('Yerel kayıt modu · Firebase bağlantısı yok')}}
-function go(page){document.querySelectorAll('.page').forEach(x=>x.classList.add('hidden'));$(page).classList.remove('hidden');document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===page));let titles={dashboard:'Genel Bakış',income:'Gelir Yönetimi',expense:'Gider Yönetimi',stock:'Stok Yönetimi',invoice:'Faturadan Stok Ekle',reports:'Raporlar',archive:'Aylık Arşiv',settings:'Ayarlar'};$('title').textContent=titles[page];$('subtitle').textContent=page==='dashboard'?'İşletmenizin finansal durumunu tek ekrandan izleyin.':'Kayıtlarınızı kolayca yönetin, filtreleyin ve dışa aktarın.';if(page==='archive')renderArchives();if(page==='settings'){renderBackupArchive();renderDeviceManager();}if(page==='stock')renderStock();if(page==='reports')renderReports();if(page==='income'||page==='expense')renderTable(page)}
+function updateAccountInfo(){let el=$('accountInfo');if(el)el.textContent=deviceAuth?.currentUser?.email?('Bağlı hesap: '+deviceAuth.currentUser.email+' · Bulut senkronizasyonu aktif'):'Ortak hesap bağlı değil'}
+async function loadSharedCloudData(){
+ const ref=cloudDb.collection('appData').doc('main');
+ const cloudSnap=await ref.get();
+ if(cloudSnap.exists&&cloudSnap.data()?.data){
+  db=cloudSnap.data().data;db.stockMovements||=[];db.invoices||=[];db.stock||=[];db.archives||=[];
+  localStorage.setItem('rj_accounting_v1',JSON.stringify(db));
+ }else{
+  await ref.set({data:db,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
+ }
+ cloudReady=true;setSyncStatus('Bulut senkronizasyonu aktif');refreshAll();updateAccountInfo();
+ if(window.rjCloudUnsub)window.rjCloudUnsub();
+ window.rjCloudUnsub=ref.onSnapshot(s=>{
+  if(!s.exists||s.metadata.hasPendingWrites)return;
+  const remote=s.data()?.data;if(!remote)return;
+  db=remote;db.stockMovements||=[];db.invoices||=[];db.stock||=[];db.archives||=[];
+  localStorage.setItem('rj_accounting_v1',JSON.stringify(db));refreshAll();
+ },e=>{console.error('Bulut dinleme hatası',e);setSyncStatus('Bulut bağlantısı kesildi')});
+}
+function showSharedLogin(show){
+ const el=$('sharedLogin');if(el)el.style.display=show?'flex':'none';
+}
+async function signInSharedAccount(email,password){
+ const result=await deviceAuth.signInWithEmailAndPassword(email,password);
+ deviceUidValue=result.user.uid;
+ await loadSharedCloudData();
+ showSharedLogin(false);
+}
+async function logoutSharedAccount(){
+ if(!confirm('Bu cihazdaki ortak hesaptan çıkış yapılsın mı?'))return;
+ cloudReady=false;if(window.rjCloudUnsub){window.rjCloudUnsub();window.rjCloudUnsub=null}
+ await deviceAuth.signOut();setSyncStatus('Giriş bekleniyor');updateAccountInfo();showSharedLogin(true);
+}
+async function startFirebaseDeviceAuth(){
+ try{
+  const firebaseConfig={apiKey:'AIzaSyAGmUYsKXivX8-d4nB1Zx14ceAqHK5DH30',authDomain:'gelirgiderdefteri-fe207.firebaseapp.com',projectId:'gelirgiderdefteri-fe207',storageBucket:'gelirgiderdefteri-fe207.firebasestorage.app',messagingSenderId:'568920660936',appId:'1:568920660936:web:2c86e75bd39fd1d9dc7efd'};
+  if(!firebase.apps.length)firebase.initializeApp(firebaseConfig);
+  cloudDb=firebase.firestore();deviceAuth=firebase.auth();
+  await deviceAuth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
+  deviceAuth.onAuthStateChanged(async user=>{
+   if(user&&!user.isAnonymous&&user.email==='gilter74@gmail.com'){
+    try{deviceUidValue=user.uid;await loadSharedCloudData();showSharedLogin(false)}
+    catch(e){console.error(e);cloudReady=false;setSyncStatus('Bulut erişimi reddedildi');$('sharedLoginError').textContent='Bulut erişimi reddedildi. Güvenlik kurallarını kontrol edin.';showSharedLogin(true)}
+   }else{
+    cloudReady=false;setSyncStatus('Ortak hesaba giriş gerekli');showSharedLogin(true);
+   }
+  });
+  $('sharedLoginForm').addEventListener('submit',async e=>{
+   e.preventDefault();const btn=$('sharedLoginButton'),err=$('sharedLoginError');
+   btn.disabled=true;btn.textContent='Bağlanıyor…';err.textContent='';
+   try{const email=$('sharedEmail').value.trim().toLowerCase();if(email!=='gilter74@gmail.com')throw new Error('Bu program için tanımlı ortak e-posta adresini kullanın.');await signInSharedAccount(email,$('sharedPassword').value);$('sharedPassword').value=''}
+   catch(ex){err.textContent=ex.code==='auth/invalid-credential'||ex.code==='auth/wrong-password'||ex.code==='auth/user-not-found'?'E-posta veya şifre hatalı.':ex.message}
+   finally{btn.disabled=false;btn.textContent='Giriş Yap'}
+  });
+ }catch(e){console.error(e);cloudReady=false;setSyncStatus('Firebase bağlantısı kurulamadı');showSharedLogin(true);$('sharedLoginError').textContent=e.message}
+}
+function go(page){document.querySelectorAll('.page').forEach(x=>x.classList.add('hidden'));$(page).classList.remove('hidden');document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===page));let titles={dashboard:'Genel Bakış',income:'Gelir Yönetimi',expense:'Gider Yönetimi',stock:'Stok Yönetimi',invoice:'Faturadan Stok Ekle',reports:'Raporlar',archive:'Aylık Arşiv',settings:'Ayarlar'};$('title').textContent=titles[page];$('subtitle').textContent=page==='dashboard'?'İşletmenizin finansal durumunu tek ekrandan izleyin.':'Kayıtlarınızı kolayca yönetin, filtreleyin ve dışa aktarın.';if(page==='archive')renderArchives();if(page==='settings'){renderBackupArchive();updateAccountInfo();}if(page==='stock')renderStock();if(page==='reports')renderReports();if(page==='income'||page==='expense')renderTable(page)}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>go(b.dataset.page));
 ['inDate','exDate'].forEach(id=>$(id).value=today());$('archiveMonth').value=today().slice(0,7);
 function vatAmount(raw,mode){let v=Number($('vatRate').value||20)/100;if(mode==='excluded')return raw*(1+v);return raw}
