@@ -27,9 +27,14 @@ table{width:100%;border-collapse:collapse;min-width:650px}th,td{padding:12px 10p
 canvas{max-height:260px}.empty{text-align:center;color:var(--muted);padding:30px}
 @media(max-width:900px){.layout{grid-template-columns:1fr}aside{padding:8px;overflow:auto}nav{display:flex;gap:4px;min-width:max-content}nav button{width:auto;white-space:nowrap}.navlabel{display:none}main{padding:18px}.cards{grid-template-columns:repeat(2,1fr)}.grid2{grid-template-columns:1fr}}
 @media(max-width:520px){header{padding:0 14px}.cards{grid-template-columns:1fr 1fr}.value{font-size:19px}.formgrid{grid-template-columns:1fr}.field.full{grid-column:auto}.topline{align-items:flex-start;flex-direction:column}}
+
+.edit-modal{position:fixed;inset:0;z-index:100000;background:rgba(5,10,20,.78);display:none;align-items:center;justify-content:center;padding:16px}
+.edit-modal.open{display:flex}.edit-modal-card{width:min(680px,100%);max-height:92vh;overflow:auto;background:var(--panel,#fff);color:var(--text,#222);border:1px solid var(--line,#ddd);border-radius:16px;padding:22px;box-shadow:0 20px 70px #0006}
+.edit-modal-card h2{margin:0 0 16px}.edit-modal-card .formgrid{margin-top:12px}.edit-modal-card input,.edit-modal-card select{width:100%;box-sizing:border-box}
+.edit-modal-actions{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:18px}
 </style>
 </head>
-<body>
+<body><div id="recordEditModal" class="edit-modal" onclick="if(event.target===this)closeRecordEditor()"><div class="edit-modal-card"><div id="recordEditContent"></div></div></div>
 <div id="deviceGate" style="display:none!important" aria-hidden="true"></div>
 <div id="sharedLogin" style="display:none;position:fixed;inset:0;z-index:99999;background:rgba(8,12,24,.96);align-items:center;justify-content:center;padding:20px">
  <div style="width:min(420px,100%);background:#111b2d;border:1px solid #b99550;border-radius:18px;padding:28px;color:#f7f4ed;box-shadow:0 20px 70px #0008">
@@ -73,7 +78,7 @@ canvas{max-height:260px}.empty{text-align:center;color:var(--muted);padding:30px
 <div class="field full"><label>Açıklama</label><input id="inNote" autocomplete="off" placeholder="Ürün adını yaz; stoktaki ürünler ilk 7 karakterden itibaren önerilir..."><div id="stockSuggestions" class="panel hidden" style="margin-top:6px;padding:8px;max-height:220px;overflow:auto"></div><div id="selectedStockInfo" class="muted" style="margin-top:6px">Stoktan ürün seçersen satış kaydında stok otomatik düşer.</div></div><div class="field"><label>Stoktan düşülecek adet</label><input id="inStockQty" type="number" min="1" step="1" value="1"></div></div><div class="actions"><button class="btn primary" onclick="addRecord('income')">Geliri Kaydet</button></div></div><div class="panel" style="margin-top:16px"><h2>Gelir kayıtları</h2><div class="toolbar"><div><label>Başlangıç</label><input type="date" id="inFrom"></div><div><label>Bitiş</label><input type="date" id="inTo"></div><button class="btn" onclick="renderTable('income')">Filtrele</button><button class="btn" onclick="exportCSV('income')">Excel / CSV indir</button></div><div id="incomeTable" class="tablewrap"></div></div></section>
 <section id="expense" class="page hidden"><div class="panel"><h2>Yeni gider kaydı</h2><div class="formgrid">
 <div class="field"><label>Tarih</label><input type="date" id="exDate"></div><div class="field"><label>Gider kalemi</label><select id="exCategory"></select></div>
-<div class="field"><label>Tutar (TL)</label><input type="number" id="exAmount" min="0" step=".01" placeholder="0,00"></div><div class="field"><label>KDV</label><select id="exVat"><option value="included">KDV dahil (%20)</option><option value="excluded">KDV hariç (%20)</option><option value="zero">KDV uygulanmayacak</option></select></div>
+<div class="field"><label>Tutar (TL)</label><input type="number" id="exAmount" min="0" step=".01" placeholder="0,00"></div><div class="field"><label>KDV durumu</label><select id="exVat"><option value="included">KDV dahil</option><option value="excluded">KDV hariç</option><option value="zero">KDV uygulanmayacak</option></select></div><div class="field"><label>KDV oranı</label><select id="exVatRate"><option value="20">%20</option><option value="10">%10</option><option value="1">%1</option></select></div>
 <div class="field full"><label>Açıklama</label><input id="exNote" placeholder="Gider açıklaması"></div></div><div class="actions"><button class="btn primary" onclick="addRecord('expense')">Gideri Kaydet</button><button class="btn" onclick="manageCategories()">Gider kalemlerini düzenle</button></div></div><div class="panel" style="margin-top:16px"><h2>Gider kayıtları</h2><div class="toolbar"><div><label>Başlangıç</label><input type="date" id="exFrom"></div><div><label>Bitiş</label><input type="date" id="exTo"></div><button class="btn" onclick="renderTable('expense')">Filtrele</button><button class="btn" onclick="exportCSV('expense')">Excel / CSV indir</button></div><div id="expenseTable" class="tablewrap"></div></div></section>
 <section id="stock" class="page hidden"><div class="panel"><h2>Ürün kartı / Stok girişi</h2><div class="formgrid">
 <div class="field"><label>Ürün adı</label><input id="pName" placeholder="Ürün adı"></div><div class="field"><label>Kategori</label><input id="pCategory" list="catlist" placeholder="Gitar, aksesuar..."><datalist id="catlist"><option>Müzik Aleti</option><option>Aksesuar</option><option>Diğer</option></datalist></div>
@@ -175,10 +180,10 @@ function vatAmount(raw,mode,rate=20){let v=Number(rate||20)/100;if(mode==='exclu
 function addRecord(type){
  let pre=type==='income'?'in':'ex',amount=Number($(pre+'Amount').value);
  if(!amount||amount<0){alert('Lütfen geçerli bir tutar gir.');return}
- let mode=$(pre+'Vat').value,rate=type==='income'?Number($('inVatRate')?.value||20):20;
+ let mode=$(pre+'Vat').value,rate=Number($(pre+'VatRate')?.value||(type==='income'?20:20));
  let gross=vatAmount(amount,mode,rate);
  let rec={id:crypto.randomUUID(),date:$(pre+'Date').value||today(),category:type==='income'?$('inBranch').value:$('exCategory').value,amount:gross,enteredAmount:amount,vat:mode,vatRate:mode==='zero'?0:rate,note:$(pre+'Note').value.trim(),createdAt:new Date().toISOString()};
- if(type==='income'){let bd=incomeVatBreakdown(rec);rec.netAmount=bd.net;rec.vatAmount=bd.vat;}
+ if(type==='income'||type==='expense'){let bd=incomeVatBreakdown(rec);rec.netAmount=bd.net;rec.vatAmount=bd.vat;}
  if(type==='income'&&selectedIncomeStockId){
   let p=db.stock.find(x=>x.id===selectedIncomeStockId),qty=Math.floor(Number($('inStockQty').value)||0);
   if(!p){alert('Seçilen stok ürünü bulunamadı. Yeniden seç.');return}
@@ -197,7 +202,42 @@ function renderTable(type){
 }
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function deleteRecord(t,id){if(confirm('Bu kaydı silmek istediğine emin misin?')){db[t]=db[t].filter(x=>x.id!==id);save();renderTable(t)}}
-function editRecord(t,id){let x=db[t].find(y=>y.id===id),a=prompt('Tutar (TL):',x.amount);if(a===null)return;let n=prompt('Açıklama:',x.note);if(n===null)return;let d=prompt('Tarih (YYYY-AA-GG):',x.date);if(d===null)return;x.amount=Number(a);x.note=n;x.date=d;save();renderTable(t)}
+let editingRecord={type:null,id:null};
+function editRecord(t,id){
+ let x=db[t].find(y=>y.id===id);if(!x)return;
+ editingRecord={type:t,id};
+ let isIncome=t==='income',categories=isIncome?['Müzik Aletleri','Aksesuarlar','Dersler','Diğer']:db.categories;
+ let mode=x.vat||'zero',rate=Number(x.vatRate??20),entered=Number(x.enteredAmount??x.amount??0);
+ let catOptions=categories.map(c=>`<option value="${esc(c)}" ${c===x.category?'selected':''}>${esc(c)}</option>`).join('');
+ $('recordEditContent').innerHTML=`
+ <h2>${isIncome?'Gelir kaydını düzenle':'Gider kaydını düzenle'}</h2>
+ <p class="muted">Tüm kayıt bilgilerini buradan değiştirebilirsin. Tutar, KDV oranı ve KDV durumu değiştiğinde net/brüt tutarlar yeniden hesaplanır.</p>
+ <div class="formgrid">
+  <div class="field"><label>Tarih</label><input type="date" id="editDate" value="${esc(x.date||today())}"></div>
+  <div class="field"><label>${isIncome?'Branş':'Gider kalemi'}</label><select id="editCategory">${catOptions}</select></div>
+  <div class="field full"><label>Ürün / açıklama</label><input id="editNote" value="${esc(x.note||'')}" placeholder="Ürün adı veya işlem açıklaması"></div>
+  ${isIncome&&x.stockProductName?`<div class="field full"><label>Stok bağlantılı ürün</label><input value="${esc(x.stockProductName)}" disabled><small class="muted">Stok kartının adı bu alandan değiştirilmez; yalnızca gelir kaydındaki ürün açıklaması düzenlenir.</small></div>`:''}
+  <div class="field"><label>${isIncome?'Satış tutarı':'Gider tutarı'} (TL)</label><input type="number" min="0" step=".01" id="editAmount" value="${entered}"></div>
+  <div class="field"><label>KDV durumu</label><select id="editVat"><option value="included" ${mode==='included'?'selected':''}>KDV dahil</option><option value="excluded" ${mode==='excluded'?'selected':''}>KDV hariç</option><option value="zero" ${mode==='zero'?'selected':''}>KDV uygulanmayacak</option></select></div>
+  <div class="field"><label>KDV oranı</label><select id="editVatRate"><option value="20" ${rate===20?'selected':''}>%20</option><option value="10" ${rate===10?'selected':''}>%10</option><option value="1" ${rate===1?'selected':''}>%1</option></select></div>
+ </div>
+ <div class="edit-modal-actions"><button class="btn" onclick="closeRecordEditor()">Vazgeç</button><button class="btn primary" onclick="saveRecordEdit()">Değişiklikleri kaydet</button></div>`;
+ $('recordEditModal').classList.add('open');
+ $('editVat').addEventListener('change',()=>{$('editVatRate').disabled=$('editVat').value==='zero'});
+ $('editVatRate').disabled=mode==='zero';
+}
+function closeRecordEditor(){$('recordEditModal').classList.remove('open');editingRecord={type:null,id:null}}
+function saveRecordEdit(){
+ let {type,id}=editingRecord,x=db[type]?.find(y=>y.id===id);if(!x)return;
+ let amount=Number($('editAmount').value),mode=$('editVat').value,rate=Number($('editVatRate').value||20);
+ if(!Number.isFinite(amount)||amount<0){alert('Geçerli bir tutar gir.');return}
+ let gross=vatAmount(amount,mode,rate);
+ x.date=$('editDate').value||today();x.category=$('editCategory').value;x.note=$('editNote').value.trim();
+ x.enteredAmount=amount;x.vat=mode;x.vatRate=mode==='zero'?0:rate;x.amount=gross;
+ let bd=incomeVatBreakdown(x);x.netAmount=bd.net;x.vatAmount=bd.vat;
+ save();let t=type;closeRecordEditor();renderTable(t);renderReports();
+}
+
 
 function normName(s){return String(s||'').toLocaleLowerCase('tr').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim()}
 function currencyRate(cur){return cur==='USD'?Number($('usdRate').value):cur==='EUR'?Number($('eurRate').value):1}
