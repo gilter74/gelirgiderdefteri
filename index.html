@@ -94,7 +94,7 @@ canvas{max-height:260px}.empty{text-align:center;color:var(--muted);padding:30px
 <div class="panel" style="margin-top:16px"><h2>Excel'den toplu stok aktarımı</h2><div class="notice">Excel dosyanı yükle. Ürünler önce ön izlemede gösterilir. Aynı ürün bulunursa stok adedi artırılır; mevcut ürün kartı korunur ve alış hareketi kaydedilir.</div><div class="toolbar"><div><label>Excel dosyasındaki fiyatların para birimi</label><select id="stockImportCurrency"><option value="TRY" selected>TL (TRY)</option><option value="USD">ABD Doları (USD)</option><option value="EUR">Euro (EUR)</option></select></div><div><label>Excel dosyası (.xlsx / .xls / .csv)</label><input type="file" id="stockExcelFile" accept=".xlsx,.xls,.csv"></div><button class="btn primary" onclick="readStockExcel()">Excel'i oku</button><button class="btn" onclick="checkExcelLibrary()">Excel desteğini kontrol et</button><button class="btn" onclick="commitStockExcel()">Onayla ve stoğa ekle</button></div><div id="stockImportPreview" class="tablewrap"></div></div>
 <div class="panel" style="margin-top:16px"><h2>Döviz kurları</h2><div class="toolbar"><div><label>USD/TL</label><input id="usdRate" type="number" min="0" step=".0001" value="50.6692"></div><div><label>EUR/TL</label><input id="eurRate" type="number" min="0" step=".0001" value="58"></div><button class="btn primary" onclick="applyManualRates()">Elle girilen kurları kullan</button><button class="btn" onclick="fetchLiveRates(true)">Otomatik kur çek</button></div><p id="rateStatus" class="muted">Kurlar yükleniyor…</p><p class="muted">Otomatik kurlar referans piyasa kurudur. İstersen iki alanı değiştirip elle uygulayabilirsin.</p></div><div class="panel" style="margin-top:16px"><div class="toolbar"><div><label>Stokta ara</label><input id="stockSearch" placeholder="Ürün veya kategori"></div></div><div id="stockTable" class="tablewrap"></div></div></section>
 <section id="invoice" class="page hidden"><div class="panel"><h2>Faturadan stok ekle</h2><div class="notice">PDF veya fotoğrafı yükle. Fatura tarihi, para birimi, KDV ve ürün satırları okunmaya çalışılır. Okunan alanları kontrol et; sen onaylamadan stok değişmez.</div>
-<div class="formgrid"><div class="field full"><label>Fatura PDF / fotoğrafı</label><input type="file" id="invoiceFile" accept="image/*,.pdf"><div class="actions" style="margin-top:8px"><button class="btn danger" type="button" onclick="clearInvoiceFile()">Dosyayı kaldır</button><button class="btn" type="button" onclick="resetInvoiceForm()">Tüm formu temizle</button></div></div><div class="field"><label>Fatura tarihi</label><input type="date" id="invoiceDate"></div><div class="field"><label>Fatura para birimi</label><select id="invoiceCurrency"><option>USD</option><option>EUR</option><option>TRY</option></select></div><div class="field"><label>Fatura tarihindeki kur (1 döviz = TL)</label><input type="number" id="invoiceRate" step=".0001" placeholder="Kur otomatik getirilecek"></div><div class="field"><label>Kur bilgisi</label><div id="invoiceRateStatus" class="muted">Fatura tarihi seçilince tarihsel kur getirilebilir.</div></div><div class="field"><label>Fatura birim fiyatları</label><select id="invoicePriceBasis"><option value="ex">KDV hariç</option><option value="in">KDV dahil</option></select></div><div class="field"><label>Faturadaki KDV oranı (%)</label><input type="number" id="invoiceVatRate" min="0" max="100" step=".01" value="20"></div></div>
+<div class="formgrid"><div class="field full"><label>Fatura PDF / fotoğrafı</label><input type="file" id="invoiceFile" accept="image/*,.pdf"><div class="actions" style="margin-top:8px"><button class="btn danger" type="button" onclick="clearInvoiceFile()">Dosyayı kaldır</button><button class="btn" type="button" onclick="resetInvoiceForm()">Tüm formu temizle</button></div></div><div class="field"><label>Fatura tarihi</label><input type="date" id="invoiceDate"></div><div class="field"><label>Fatura numarası (varsa)</label><input id="invoiceNumber" placeholder="Örn. ABC2026-001"></div><div class="field"><label>Fatura para birimi</label><select id="invoiceCurrency"><option>USD</option><option>EUR</option><option>TRY</option></select></div><div class="field"><label>Fatura tarihindeki kur (1 döviz = TL)</label><input type="number" id="invoiceRate" step=".0001" placeholder="Kur otomatik getirilecek"></div><div class="field"><label>Kur bilgisi</label><div id="invoiceRateStatus" class="muted">Fatura tarihi seçilince tarihsel kur getirilebilir.</div></div><div class="field"><label>Fatura birim fiyatları</label><select id="invoicePriceBasis"><option value="ex">KDV hariç</option><option value="in">KDV dahil</option></select></div><div class="field"><label>Faturadaki KDV oranı (%)</label><input type="number" id="invoiceVatRate" min="0" max="100" step=".01" value="20"></div></div>
 <div class="actions"><button class="btn primary" onclick="readInvoice()">Dosyayı oku (PDF / OCR)</button><button class="btn" onclick="fetchInvoiceHistoricalRate()">Fatura tarihinin kurunu getir</button></div><p class="muted" id="ocrStatus">Fotoğraf OCR ve PDF metin okuma internet bağlantısıyla çalışır. Fatura tarihi ve kur otomatik bulunamazsa elle girebilirsin.</p><textarea id="ocrText" placeholder="OCR metni veya JSON ürün satırlarını buraya yapıştırabilirsin."></textarea><div class="actions"><button class="btn" onclick="parseInvoiceText()">Metinden ürün satırlarını hazırla</button><button class="btn" onclick="addInvoiceRow()">+ Ürün satırı ekle</button><button class="btn primary" onclick="commitInvoice()">Kontrol ettim, stoğa ekle</button></div><div id="invoicePreview" class="tablewrap"></div></div></section>
 <section id="reports" class="page hidden"><div class="panel"><h2>Rapor dönemi</h2><div class="toolbar"><div><label>Başlangıç</label><input type="date" id="rFrom"></div><div><label>Bitiş</label><input type="date" id="rTo"></div><button class="btn primary" onclick="renderReports()">Raporu oluştur</button><button class="btn" onclick="exportReport('xlsx')">Excel indir</button><button class="btn" onclick="exportReport('csv')">CSV indir</button><button class="btn" onclick="exportReport('json')">JSON indir</button></div><div class="cards"><div class="card"><div class="kpi">DÖNEM GELİRİ (KDV DAHİL)</div><div class="value positive" id="rIncome">₺0</div></div><div class="card"><div class="kpi">DÖNEM GİDERİ</div><div class="value negative" id="rExpense">₺0</div></div><div class="card"><div class="kpi">NET SONUÇ</div><div class="value" id="rNet">₺0</div></div><div class="card"><div class="kpi">STOK MALİYETİ</div><div class="value" id="rCost">₺0</div></div><div class="card"><div class="kpi">KDV'Lİ NET GELİR</div><div class="value" id="rVatNet">₺0</div></div><div class="card"><div class="kpi">KDV'SİZ NET GELİR</div><div class="value" id="rNoVatNet">₺0</div></div><div class="card"><div class="kpi">TOPLAM HESAPLANAN KDV</div><div class="value" id="rVatTotal">₺0</div></div></div><div class="panel" style="margin-top:16px"><h2>Aylık KDV dökümü</h2><p class="muted">Seçilen rapor dönemindeki gelir kayıtlarından hesaplanır. KDV dahil tutarlarda KDV, brüt tutarın içinden ayrıştırılır; KDV hariç tutarlarda tutara eklenir.</p><div id="monthlyVatTable" class="tablewrap"></div></div><div class="grid2"><div class="panel"><h2>Branş bazında gelir</h2><canvas id="branchChart"></canvas><div id="reportBranchTable" class="tablewrap"></div></div><div class="panel"><h2>Gider kalemleri</h2><canvas id="expenseCategoryChart"></canvas><div id="reportExpenseTable" class="tablewrap"></div></div></div><div class="panel" style="margin-top:16px"><h2>Gelir – gider karşılaştırması</h2><canvas id="reportChart"></canvas></div></div></section>
 <section id="archive" class="page hidden">
@@ -300,7 +300,49 @@ function currencyRate(cur){return cur==='USD'?Number($('usdRate').value):cur==='
 function addMovement(product,qty,unitPrice,currency,rate,date,source,vatRate=0,vatAmount=0,unitTLOverride=null){db.stockMovements.push({id:crypto.randomUUID(),date:date||today(),productId:product.id,productName:product.name,qty,unitPrice,currency,rate,unitTL:unitTLOverride==null?unitPrice*rate:Number(unitTLOverride),vatRate,vatAmount,source});}
 function addProduct(){let name=$('pName').value.trim(),qty=Number($('pQty').value),price=Number($('pPrice').value);if(!name||qty<=0||!Number.isFinite(price)||price<0){alert('Ürün adı, pozitif adet ve geçerli fiyat gir.');return}let currency=$('pCurrency').value,rate=currencyRate(currency),category=$('pCategory').value||'Diğer';let p={id:crypto.randomUUID(),name,category,qty,price,currency,tlCost:price*rate,sale:Number($('pSale').value)||0};db.stock.push(p);addMovement(p,qty,price,currency,rate,today(),'Manuel stok girişi');save();$('pName').value='';$('pQty').value=1;$('pPrice').value=''}
 function renderStock(){let q=($('stockSearch')?.value||'').toLocaleLowerCase('tr');let rows=db.stock.filter(x=>(x.name+' '+x.category).toLocaleLowerCase('tr').includes(q));$('stockTable').innerHTML=rows.length?`<table><thead><tr><th>ÜRÜN</th><th>KATEGORİ</th><th>ADET</th><th>SON ALIŞ</th><th>ORT. TL MALİYET</th><th>SATIŞ</th><th>İŞLEM</th></tr></thead><tbody>${rows.map(x=>`<tr><td>${esc(x.name)}</td><td>${esc(x.category)}</td><td>${x.qty}</td><td>${x.price} ${x.currency||'TRY'}</td><td>${money(x.tlCost)}</td><td>${money(x.sale)}</td><td><button class="btn" onclick="adjustProduct('${x.id}')">Düzenle</button> <button class="btn danger" onclick="deleteProduct('${x.id}')">Sil</button></td></tr>`).join('')}</tbody></table>`:'<div class="empty">Henüz stok ürünü yok.</div>'}
-function adjustProduct(id){let x=db.stock.find(y=>y.id===id);let qty=prompt('Yeni stok adedi:',x.qty);if(qty===null)return;let price=prompt('Yeni birim alış fiyatı ('+x.currency+'):',x.price);if(price===null)return;let oldQty=Number(x.qty)||0,newQty=Number(qty),newPrice=Number(price);if(newQty<0||newPrice<0){alert('Negatif değer kullanılamaz.');return}let rate=currencyRate(x.currency||'TRY');if(newQty>oldQty)addMovement(x,newQty-oldQty,newPrice,x.currency||'TRY',rate,today(),'Manuel stok düzeltme');x.qty=newQty;x.price=newPrice;x.tlCost=newPrice*rate;save();renderStock()}
+let editingProductId=null;
+function adjustProduct(id){
+ let x=db.stock.find(y=>y.id===id);if(!x)return;
+ editingProductId=id;
+ $('recordEditContent').innerHTML=`
+  <h2>Stok ürün kartını düzenle</h2>
+  <p class="muted">Ürünün adı, kategorisi, miktarı, alış bilgileri ve satış fiyatı bu ekrandan güncellenebilir.</p>
+  <div class="formgrid">
+   <div class="field full"><label>Ürün adı</label><input id="productEditName" value="${esc(x.name||'')}"></div>
+   <div class="field"><label>Kategori</label><input id="productEditCategory" value="${esc(x.category||'Diğer')}"></div>
+   <div class="field"><label>Stok adedi</label><input id="productEditQty" type="number" min="0" step="1" value="${Number(x.qty)||0}"></div>
+   <div class="field"><label>Birim alış fiyatı</label><input id="productEditPrice" type="number" min="0" step=".0001" value="${Number(x.price)||0}"></div>
+   <div class="field"><label>Alış para birimi</label><select id="productEditCurrency">${['TRY','USD','EUR'].map(c=>`<option value="${c}" ${((x.currency||'TRY')===c)?'selected':''}>${c}</option>`).join('')}</select></div>
+   <div class="field"><label>Satış fiyatı (TL)</label><input id="productEditSale" type="number" min="0" step=".01" value="${Number(x.sale)||0}"></div>
+   <div class="field full muted" id="productEditCostPreview">TL maliyet, seçilen para biriminin kayıtlı güncel kuruna göre kaydedilecek.</div>
+  </div>
+  <div class="edit-modal-actions"><button class="btn" onclick="closeRecordEditor()">Vazgeç</button><button class="btn primary" onclick="saveProductEdit()">Ürün kartını kaydet</button></div>`;
+ $('recordEditModal').classList.add('open');
+ $('productEditCurrency').addEventListener('change',updateProductEditCostPreview);
+ $('productEditPrice').addEventListener('input',updateProductEditCostPreview);
+ updateProductEditCostPreview();
+}
+function updateProductEditCostPreview(){
+ const c=$('productEditCurrency')?.value||'TRY',p=Number($('productEditPrice')?.value)||0;
+ const r=c==='USD'?Number($('usdRate')?.value):c==='EUR'?Number($('eurRate')?.value):1;
+ $('productEditCostPreview').textContent=`Hesaplanan TL birim maliyeti: ${money(p*r)} · Kullanılan kur: ${r||0}`;
+}
+function saveProductEdit(){
+ const x=db.stock.find(y=>y.id===editingProductId);if(!x)return;
+ const name=$('productEditName').value.trim(),category=$('productEditCategory').value.trim()||'Diğer';
+ const qty=Number($('productEditQty').value),price=Number($('productEditPrice').value);
+ const currency=$('productEditCurrency').value,sale=Number($('productEditSale').value);
+ if(!name){alert('Ürün adı boş bırakılamaz.');return}
+ if(!Number.isInteger(qty)||qty<0||!Number.isFinite(price)||price<0||!Number.isFinite(sale)||sale<0){alert('Adet, alış fiyatı ve satış fiyatı geçerli ve negatif olmayan değerler olmalı.');return}
+ const oldQty=Number(x.qty)||0,delta=qty-oldQty;
+ const rate=currency==='USD'?Number($('usdRate').value):currency==='EUR'?Number($('eurRate').value):1;
+ if(!Number.isFinite(rate)||rate<=0){alert('Seçilen para biriminin geçerli TL kuru bulunamadı.');return}
+ x.name=name;x.category=category;x.qty=qty;x.price=price;x.currency=currency;x.tlCost=price*rate;x.sale=sale;
+ if(delta!==0){
+  db.stockMovements.push({id:crypto.randomUUID(),date:today(),productId:x.id,productName:name,qty:delta,unitPrice:price,currency,rate,unitTL:price*rate,source:'Stok kartı düzenleme / adet düzeltme',type:'adjustment'});
+ }
+ save();renderStock();closeRecordEditor();editingProductId=null;
+}
 function deleteProduct(id){if(confirm('Ürün kartı ve stok kaydı silinsin mi?')){db.stock=db.stock.filter(x=>x.id!==id);save();renderStock()}}
 function refresh(){let inc=db.income.reduce((s,x)=>s+x.amount,0),ex=db.expense.reduce((s,x)=>s+x.amount,0);$('kIncome').textContent=money(inc);$('kExpense').textContent=money(ex);$('kNet').textContent=money(inc-ex);$('kNet').className='value '+(inc-ex>=0?'positive':'negative');$('kStock').textContent=db.stock.reduce((s,x)=>s+x.qty,0);$('exCategory').innerHTML=db.categories.map(x=>`<option>${esc(x)}</option>`).join('');if(!$('income').classList.contains('hidden'))renderTable('income');if(!$('expense').classList.contains('hidden'))renderTable('expense');if(!$('stock').classList.contains('hidden'))renderStock();if(!$('archive').classList.contains('hidden'))renderArchives();drawOverview()}
 function manageCategories(){renderExpenseCategoryManager();$('expenseCategoryModal').style.display='flex'}
@@ -506,6 +548,25 @@ function renderInvoicePreview(){
  let el=$('invoicePreview');if(!invoiceRows.length){el.innerHTML='<div class="empty">Onay bekleyen ürün satırı yok.</div>';return}
  el.innerHTML=`<table><thead><tr><th>ÜRÜN</th><th>KATEGORİ</th><th>ADET</th><th>BİRİM FİYAT</th><th>DÖVİZ</th><th>KDV %</th><th>TL BİRİM MALİYET*</th><th></th></tr></thead><tbody>${invoiceRows.map((x,i)=>{let tl=invoiceUnitTL(x);return `<tr><td><input value="${esc(x.name)}" onchange="invoiceRows[${i}].name=this.value"></td><td><input value="${esc(x.category||'Faturadan eklenen')}" onchange="invoiceRows[${i}].category=this.value"></td><td><input type="number" min="0" value="${x.qty}" onchange="invoiceRows[${i}].qty=Number(this.value)"></td><td><input type="number" min="0" step=".0001" value="${x.price}" onchange="invoiceRows[${i}].price=Number(this.value);renderInvoicePreview()"></td><td><select onchange="invoiceRows[${i}].currency=this.value;renderInvoicePreview()">${['USD','EUR','TRY'].map(c=>`<option ${x.currency===c?'selected':''}>${c}</option>`).join('')}</select></td><td><input type="number" min="0" max="100" value="${x.vatRate}" onchange="invoiceRows[${i}].vatRate=Number(this.value);renderInvoicePreview()"></td><td>${tl?money(tl):'<span style="color:#c64d56">Kur gerekli</span>'}</td><td><button class="btn danger" onclick="invoiceRows.splice(${i},1);renderInvoicePreview()">Sil</button></td></tr>`}).join('')}</tbody></table><p class="muted">* TL birim maliyeti = döviz birim fiyatı × geçerli kur; KDV hariç fiyat seçildiyse KDV eklenir. USD/EUR için kur 1'den büyük ve geçerli olmalıdır.</p>`
 }
+function invoiceProductImportKeys(rows,date,invoiceNo=''){
+ const groups=new Map();
+ (rows||[]).forEach(row=>{
+  const currency=String(row.currency||$('invoiceCurrency').value||'TRY').toUpperCase();
+  const vat=Number(row.vatRate)||0,key=[normName(row.name),currency,vat.toFixed(2)].join('|');
+  let g=groups.get(key);
+  if(!g){g={name:normName(row.name),currency,vat,qty:0,totalBase:0};groups.set(key,g)}
+  const qty=Number(row.qty)||0,price=Number(row.price)||0;
+  g.qty+=qty;g.totalBase+=qty*price;
+ });
+ return [...groups.values()].map(g=>[date,normName(invoiceNo),g.name,g.qty.toFixed(4),g.totalBase.toFixed(4),g.currency,g.vat.toFixed(2)].join('|'));
+}
+function invoiceHasImportedProductKey(key){
+ return (db.invoices||[]).some(inv=>{
+  if((inv.stockProductKeys||[]).includes(key))return true;
+  // Önceki sürümlerde anahtar alanı yoksa eski fatura satırlarından türet.
+  return (inv.date||'')===key.split('|')[0]&&invoiceProductImportKeys(inv.rows||[],inv.date,inv.invoiceNo||'').includes(key);
+ });
+}
 function commitInvoice(){
  if(!invoiceRows.length){alert('Önce ürün satırlarını hazırla.');return}
  let date=$('invoiceDate').value,cur=$('invoiceCurrency').value,rate=cur==='TRY'?1:Number($('invoiceRate').value);
@@ -515,6 +576,24 @@ function commitInvoice(){
  let missing=invoiceRows.filter(x=>!invoiceFxRate(x.currency||cur));
  if(missing.length){alert('Bazı ürünlerin dövizi fatura para biriminden farklı. Tek kur alanı bu dövizleri çeviremez. Satır dövizini '+cur+' yap veya ayrı faturaya ayır.');return}
 
+ // Fatura satırlarını ürün bazında birleştirerek daha önce içe aktarılmış
+ // aynı ürün gruplarını tespit et. OCR satırları farklı bölse bile toplam adet/tutar eşleşir.
+ const invoiceNo=$('invoiceNumber')?.value.trim()||'';
+ const currentImportKeys=invoiceProductImportKeys(invoiceRows,date,invoiceNo);
+ const duplicateKeys=currentImportKeys.filter(invoiceHasImportedProductKey);
+ if(duplicateKeys.length){
+  const duplicateNames=[...new Set(duplicateKeys.map(k=>k.split('|')[2]))];
+  const duplicateNameSet=new Set(duplicateNames);
+  const allNames=[...new Set(invoiceRows.map(x=>normName(x.name)))];
+  if(duplicateKeys.length===currentImportKeys.length){
+   alert('Bu faturadaki ürünlerin tamamı daha önce stoğa eklenmiş görünüyor.\\n\\nTekrar stok artırılmadı.');
+   return;
+  }
+  alert('Daha önce aynı faturadan stoğa eklenen ürünler tekrar eklenmeyecek.\\n\\nDiğer yeni ürünler işleme devam edecek.');
+  invoiceRows=invoiceRows.filter(row=>!duplicateNameSet.has(normName(row.name)));
+  renderInvoicePreview();
+  if(!invoiceRows.length)return;
+ }
  // Aynı faturada birden fazla satırda geçen aynı ürünleri tek kalemde birleştir.
  let groups=new Map();
  invoiceRows.forEach(x=>{
@@ -549,7 +628,7 @@ function commitInvoice(){
    db.stock.push(p);addMovement(p,g.qty,avgBase,c,fx,date,'Fatura '+invoiceId,vat,vatPerUnit*g.qty,unitTL);added++;
   }
  });
- db.invoices.push({id:invoiceId,date,currency:cur,rate,priceBasis,vatRate:Number($('invoiceVatRate').value),fileName:$('invoiceFile').files[0]?.name||'',rows:JSON.parse(JSON.stringify(invoiceRows)),createdAt:new Date().toISOString()});
+ db.invoices.push({id:invoiceId,date,invoiceNo,currency:cur,rate,priceBasis,vatRate:Number($('invoiceVatRate').value),fileName:$('invoiceFile').files[0]?.name||'',rows:JSON.parse(JSON.stringify(invoiceRows)),stockProductKeys:invoiceProductImportKeys(invoiceRows,date,invoiceNo),createdAt:new Date().toISOString()});
  invoiceRows=[];save();renderInvoicePreview();
  alert(`Fatura işlendi.\nYeni ürün kartı: ${added}\nMevcut ürün stoğu artırılan: ${merged}\nAtlanan ürün: ${skipped}\n\nAynı isimli fatura satırları tek ürün altında birleştirildi.`);
  resetInvoiceForm();
@@ -559,7 +638,7 @@ function clearInvoiceFile(){
  $('ocrStatus').textContent='Dosya kaldırıldı. İstersen yeni PDF veya fotoğraf seçebilirsin.';
 }
 function resetInvoiceForm(){
- $('invoiceFile').value='';$('invoiceDate').value='';$('invoiceCurrency').value='USD';$('invoiceRate').value='';
+ $('invoiceFile').value='';$('invoiceDate').value='';$('invoiceNumber').value='';$('invoiceCurrency').value='USD';$('invoiceRate').value='';
  $('invoiceRateStatus').textContent='Fatura tarihi seçilince tarihsel kur getirilebilir.';
  $('invoicePriceBasis').value='ex';$('invoiceVatRate').value='20';$('ocrText').value='';
  invoiceRows=[];renderInvoicePreview();
