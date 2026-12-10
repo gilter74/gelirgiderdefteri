@@ -4,78 +4,373 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>RockJazz | Ön Muhasebe</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke-linecap='round' stroke-linejoin='round' stroke-width='3.2'%3E%3Crect x='5' y='7' width='31' height='49' rx='5' stroke='%231b3b63'/%3E%3Crect x='11' y='13' width='19' height='9' rx='2' stroke='%230b9bb5'/%3E%3Cpath d='M12 30h4m6 0h4M12 38h4m6 0h4M12 46h4m6 0h4' stroke='%231b3b63'/%3E%3Cpath d='M41 49V35m8 14V27m8 22V18' stroke='%230b9bb5'/%3E%3Cpath d='M39 22l8-8 6 3 7-9' stroke='%23d69b24'/%3E%3Cpath d='M55 8h5v5' stroke='%23d69b24'/%3E%3Cellipse cx='47' cy='55' rx='8' ry='3' stroke='%23d69b24'/%3E%3Cpath d='M39 51v4m16-4v4' stroke='%23d69b24'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--navy:#142642;--navy2:#20395e;--gold:#b48a36;--bg:#f3f6fa;--ink:#172b49;--muted:#71809a;--line:#e3e9f1;--green:#16845b;--red:#c64d56}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);font:14px/1.5 Inter,Segoe UI,Arial,sans-serif;color:var(--ink)}
-header{height:70px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 28px;position:sticky;top:0;z-index:5}
-.brand{display:flex;align-items:center;gap:12px;font-weight:800;font-size:18px;color:var(--navy)}.logo{width:38px;height:38px;border-radius:11px;background:linear-gradient(145deg,var(--navy),#304c76);color:#e7c16e;display:grid;place-items:center;font-weight:900}
-header small{color:var(--muted)}.layout{display:grid;grid-template-columns:230px 1fr;min-height:calc(100vh - 70px)}
-aside{background:var(--navy);padding:22px 14px;color:#fff}.navlabel{font-size:10px;color:#a9b7ca;letter-spacing:1.4px;margin:16px 12px 8px}
-nav button{width:100%;border:0;background:transparent;color:#d8e1ee;padding:12px;border-radius:9px;text-align:left;margin:2px 0;cursor:pointer;font:inherit}
-nav button.active,nav button:hover{background:#2b4264;color:#f2d28a}
-main{padding:28px;max-width:1500px;width:100%;margin:auto}.topline{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:22px}
-h1{font-size:25px;margin:0;color:var(--navy)}h2{font-size:16px;margin:0 0 16px;color:var(--navy)}.sub{color:var(--muted);margin-top:5px}
-input,select,textarea{width:100%;border:1px solid #d5deea;border-radius:9px;padding:10px 11px;background:#fff;color:var(--ink);font:inherit;min-width:0}
-textarea{min-height:75px;resize:vertical}label{display:block;font-size:12px;font-weight:700;color:#53647e;margin:0 0 6px}
-button{cursor:pointer;font:inherit}.btn{border:1px solid #d5deea;background:#fff;color:var(--navy);padding:9px 13px;border-radius:9px;font-weight:700}.primary{background:var(--gold);border-color:var(--gold);color:#fff}.danger{color:var(--red);border-color:#efc9cc}.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:18px}
-.card,.panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px;box-shadow:0 4px 16px #20395e08}
-.kpi{color:var(--muted);font-size:12px}.value{font-size:25px;font-weight:800;margin-top:7px;color:var(--navy)}.positive{color:var(--green)}.negative{color:var(--red)}
-.grid2{display:grid;grid-template-columns:1.2fr .8fr;gap:16px}.formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.field.full{grid-column:1/-1}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
-table{width:100%;border-collapse:collapse;min-width:650px}th,td{padding:12px 10px;border-bottom:1px solid var(--line);text-align:left}th{font-size:11px;color:#64748b;letter-spacing:.5px;background:#f8fafc}td{font-size:13px}.tablewrap{overflow:auto}
-.toolbar{display:flex;gap:10px;align-items:end;flex-wrap:wrap;margin-bottom:15px}.toolbar>div{min-width:150px;flex:1}.muted{color:var(--muted)}.pill{font-size:11px;padding:4px 8px;border-radius:30px;background:#edf3f9;color:#405675}
-.hidden{display:none!important}.notice{padding:12px 14px;border-radius:10px;background:#fff8e9;border:1px solid #f1dfb9;color:#755b25;margin-bottom:16px}
-canvas{max-height:260px}.empty{text-align:center;color:var(--muted);padding:30px}
-@media(max-width:900px){.layout{grid-template-columns:1fr}aside{padding:8px;overflow:auto}nav{display:flex;gap:4px;min-width:max-content}nav button{width:auto;white-space:nowrap}.navlabel{display:none}main{padding:18px}.cards{grid-template-columns:repeat(2,1fr)}.grid2{grid-template-columns:1fr}}
-@media(max-width:520px){header{padding:0 14px}.cards{grid-template-columns:1fr 1fr}.value{font-size:19px}.formgrid{grid-template-columns:1fr}.field.full{grid-column:auto}.topline{align-items:flex-start;flex-direction:column}}
+:root{
+  --navy:#0f1d33;
+  --navy2:#192d4d;
+  --navy3:#243e66;
+  --gold:#c59b43;
+  --gold-hover:#b38932;
+  --gold-soft:rgba(197,155,67,.14);
+  --bg:#f4f7fb;
+  --panel:#ffffff;
+  --soft:#f8fafd;
+  --ink:#13233c;
+  --text:#1e293b;
+  --muted:#64748b;
+  --line:#e2e8f0;
+  --line-strong:#cbd5e1;
+  --green:#0f9d68;
+  --green-soft:rgba(15,157,104,.1);
+  --red:#dc3e4d;
+  --red-soft:rgba(220,62,77,.1);
+  --blue:#2563eb;
+  --blue-soft:rgba(37,99,235,.1);
+  --shadow-sm:0 1px 2px rgba(15,29,51,.04),0 4px 12px rgba(15,29,51,.04);
+  --shadow-md:0 6px 24px rgba(15,29,51,.07),0 2px 6px rgba(15,29,51,.04);
+  --shadow-lg:0 24px 60px rgba(8,15,30,.28);
+  --radius-sm:10px;
+  --radius:16px;
+  --radius-lg:20px;
+  --transition:all .18s cubic-bezier(.4,0,.2,1);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  background:radial-gradient(circle at 15% 0%,#eef3fb 0%,var(--bg) 45%,#f1f5f9 100%);
+  font:14px/1.55 'Plus Jakarta Sans',Inter,'Segoe UI',system-ui,-apple-system,sans-serif;
+  color:var(--ink);
+  -webkit-font-smoothing:antialiased;
+}
+::selection{background:var(--gold-soft);color:var(--navy)}
 
-.edit-modal{position:fixed;inset:0;z-index:100000;background:rgba(5,10,20,.78);display:none;align-items:center;justify-content:center;padding:16px}
-.edit-modal.open{display:flex}.edit-modal-card{width:min(680px,100%);max-height:92vh;overflow:auto;background:var(--panel,#fff);color:var(--text,#222);border:1px solid var(--line,#ddd);border-radius:16px;padding:22px;box-shadow:0 20px 70px #0006}
-.edit-modal-card h2{margin:0 0 16px}.edit-modal-card .formgrid{margin-top:12px}.edit-modal-card input,.edit-modal-card select{width:100%;box-sizing:border-box}
-.edit-modal-actions{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:18px}
+/* Header */
+header{
+  height:72px;
+  background:rgba(255,255,255,.88);
+  backdrop-filter:blur(14px);
+  -webkit-backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--line);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:0 28px;
+  position:sticky;
+  top:0;
+  z-index:50;
+}
+.brand{display:flex;align-items:center;gap:14px;font-weight:800;font-size:18px;letter-spacing:-.02em;color:var(--navy)}
+.logo{
+  width:42px;height:42px;border-radius:12px;
+  background:linear-gradient(145deg,#0f1d33 0%,#243f69 100%);
+  color:#f0cf7b;
+  display:grid;place-items:center;
+  font-weight:900;font-size:15px;letter-spacing:.5px;
+  box-shadow:0 6px 16px rgba(15,29,51,.22),inset 0 1px 0 rgba(255,255,255,.15);
+  border:1px solid rgba(197,155,67,.35);
+}
+header small{color:var(--muted);font-weight:600}
 
-.easy-advanced{margin:14px 0;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--soft,#f8fafc)}
-.easy-advanced summary{cursor:pointer;font-weight:650;color:var(--muted);padding:3px}
-.easy-advanced[open]{background:var(--panel)}
-#inAmount,#exAmount{font-size:1.15rem;font-weight:700}
+/* Layout & Sidebar */
+.layout{display:grid;grid-template-columns:256px 1fr;min-height:calc(100vh - 72px)}
+aside{
+  background:linear-gradient(180deg,#0c1729 0%,#13233c 60%,#162a47 100%);
+  padding:24px 14px;
+  color:#fff;
+  border-right:1px solid rgba(255,255,255,.06);
+  position:relative;
+}
+.navlabel{
+  font-size:10px;font-weight:700;color:#7f93b0;
+  letter-spacing:1.6px;margin:18px 14px 8px;text-transform:uppercase;
+}
+.navlabel:first-child{margin-top:4px}
+nav{display:flex;flex-direction:column;gap:4px}
+nav button{
+  width:100%;border:0;background:transparent;
+  color:#cbd5e1;padding:11px 14px;border-radius:11px;
+  text-align:left;cursor:pointer;font:inherit;font-weight:600;font-size:13.5px;
+  display:flex;align-items:center;gap:10px;
+  transition:var(--transition);position:relative;
+}
+nav button:hover{background:rgba(255,255,255,.07);color:#fff;transform:translateX(2px)}
+nav button.active{
+  background:linear-gradient(90deg,rgba(197,155,67,.22) 0%,rgba(197,155,67,.06) 100%);
+  color:#f5d78e;
+  box-shadow:inset 3px 0 0 var(--gold);
+}
+
+/* Main Content */
+main{padding:28px 32px 48px;max-width:1520px;width:100%;margin:0 auto}
+.topline{
+  display:flex;align-items:center;justify-content:space-between;
+  gap:16px;margin-bottom:24px;flex-wrap:wrap;
+}
+h1{font-size:26px;font-weight:800;letter-spacing:-.025em;margin:0;color:var(--navy)}
+h2{font-size:16px;font-weight:700;letter-spacing:-.01em;margin:0 0 16px;color:var(--navy)}
+h3{font-size:15px;font-weight:700;color:var(--navy)}
+.sub{color:var(--muted);margin-top:4px;font-size:13.5px}
+
+.search-wrap{position:relative;width:100%;max-width:310px}
+#globalSearch{
+  padding-left:16px;padding-right:14px;
+  background:#fff;border:1px solid var(--line);
+  border-radius:12px;height:42px;
+  box-shadow:var(--shadow-sm);
+}
+
+/* Inputs & Forms */
+input,select,textarea{
+  width:100%;border:1px solid var(--line-strong);
+  border-radius:var(--radius-sm);padding:10px 12px;
+  background:#fff;color:var(--ink);font:inherit;min-width:0;
+  transition:var(--transition);
+}
+input:hover,select:hover,textarea:hover{border-color:#94a3b8}
+input:focus,select:focus,textarea:focus{
+  outline:none;border-color:var(--gold);
+  box-shadow:0 0 0 3px var(--gold-soft);
+}
+input[type="file"]{
+  padding:8px 10px;background:var(--soft);border-style:dashed;cursor:pointer;
+}
+textarea{min-height:84px;resize:vertical}
+label{display:block;font-size:12px;font-weight:700;color:#475569;margin:0 0 6px;letter-spacing:.01em}
+
+/* Buttons */
+button{cursor:pointer;font:inherit}
+.btn{
+  border:1px solid var(--line-strong);
+  background:#fff;color:var(--navy);
+  padding:9px 15px;border-radius:var(--radius-sm);
+  font-weight:600;font-size:13px;
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  transition:var(--transition);
+  box-shadow:0 1px 2px rgba(15,29,51,.03);
+}
+.btn:hover{background:#f8fafc;border-color:#94a3b8;transform:translateY(-1px);box-shadow:var(--shadow-sm)}
+.btn:active{transform:translateY(0)}
+.primary{
+  background:linear-gradient(135deg,#c99f45 0%,#b48a36 100%);
+  border-color:#b48a36;color:#fff;
+  box-shadow:0 4px 12px rgba(180,138,54,.28);
+}
+.primary:hover{
+  background:linear-gradient(135deg,#d3aa50 0%,#be933c 100%);
+  border-color:#a57c2c;
+  box-shadow:0 6px 16px rgba(180,138,54,.36);
+}
+.danger{color:var(--red);border-color:#fecdd3;background:#fff5f6}
+.danger:hover{background:#ffe4e6;border-color:#fda4af}
+
+/* Cards & Panels */
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px;margin-bottom:20px}
+.card,.panel{
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  padding:20px;
+  box-shadow:var(--shadow-sm);
+  transition:var(--transition);
+}
+.card:hover{box-shadow:var(--shadow-md);border-color:#cbd5e1;transform:translateY(-1px)}
+.kpi{
+  color:var(--muted);font-size:11px;font-weight:700;
+  letter-spacing:.06em;text-transform:uppercase;
+}
+.value{
+  font-size:24px;font-weight:800;margin-top:8px;
+  color:var(--navy);letter-spacing:-.02em;
+  font-variant-numeric:tabular-nums;
+}
+.positive{color:var(--green)}
+.negative{color:var(--red)}
+
+/* KPI Accent Cards on Dashboard */
+.kpi-card{position:relative;overflow:hidden}
+.kpi-card::before{
+  content:"";position:absolute;top:0;left:0;right:0;height:3px;
+  background:linear-gradient(90deg,var(--navy2),var(--gold));opacity:.85;
+}
+.kpi-card.is-income::before{background:linear-gradient(90deg,#0f9d68,#34d399)}
+.kpi-card.is-expense::before{background:linear-gradient(90deg,#dc3e4d,#fb7185)}
+.kpi-card.is-fx::before{background:linear-gradient(90deg,#2563eb,#60a5fa)}
+.kpi-card.is-stock::before{background:linear-gradient(90deg,#c59b43,#f59e0b)}
+
+.panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.panel-head h2{margin:0}
+
+.grid2{display:grid;grid-template-columns:1.25fr .75fr;gap:18px}
+.formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.field.full{grid-column:1/-1}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;align-items:center}
+
+/* Quick Actions Grid */
+.quick-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.quick-grid .btn{padding:12px 14px;justify-content:flex-start;border-radius:12px}
+
+/* Tables */
+.tablewrap{
+  overflow:auto;border:1px solid var(--line);border-radius:12px;
+  background:#fff;margin-top:8px;
+}
+table{width:100%;border-collapse:collapse;min-width:650px}
+th,td{padding:12px 14px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+th{
+  font-size:11px;font-weight:700;color:#475569;letter-spacing:.05em;
+  background:#f8fafc;text-transform:uppercase;white-space:nowrap;
+}
+td{font-size:13px;color:var(--text);font-variant-numeric:tabular-nums}
+tbody tr{transition:background .12s ease}
+tbody tr:hover{background:#f8fafd}
+tbody tr:last-child td{border-bottom:0}
+td .btn{padding:6px 10px;font-size:12px;border-radius:8px}
+
+/* Toolbar & Badges */
+.toolbar{display:flex;gap:12px;align-items:end;flex-wrap:wrap;margin-bottom:16px}
+.toolbar>div{min-width:155px;flex:1}
+.muted{color:var(--muted)}
+.pill{
+  font-size:11.5px;font-weight:700;padding:5px 11px;
+  border-radius:999px;background:#eef2f7;color:#334155;
+  display:inline-flex;align-items:center;gap:6px;white-space:nowrap;
+}
+#syncStatus{
+  background:rgba(15,29,51,.05);border:1px solid var(--line);color:var(--navy);
+}
+#syncStatus::before{
+  content:"";width:7px;height:7px;border-radius:50%;
+  background:var(--green);box-shadow:0 0 0 3px var(--green-soft);
+}
+.hidden{display:none!important}
+.notice{
+  padding:12px 16px;border-radius:12px;
+  background:linear-gradient(90deg,#fffbeb 0%,#fef9e7 100%);
+  border:1px solid #f3dfa6;color:#785616;
+  margin-top:12px;margin-bottom:16px;font-size:13px;
+}
+canvas{max-height:290px}
+.empty{
+  text-align:center;color:var(--muted);padding:38px 20px;
+  font-size:13.5px;background:#fafcff;
+}
+
+/* Suggestions dropdown */
+#stockSuggestions{
+  margin-top:6px;padding:8px;max-height:230px;overflow:auto;
+  border-radius:12px;box-shadow:var(--shadow-md);border:1px solid var(--line-strong);
+}
+
+/* Details / Advanced */
+.easy-advanced{
+  margin:16px 0;padding:12px 16px;
+  border:1px solid var(--line);border-radius:12px;background:var(--soft);
+  transition:var(--transition);
+}
+.easy-advanced summary{cursor:pointer;font-weight:700;font-size:13px;color:var(--navy2);padding:2px}
+.easy-advanced[open]{background:var(--panel);box-shadow:var(--shadow-sm)}
+#inAmount,#exAmount{font-size:1.2rem;font-weight:800;letter-spacing:-.01em}
+
+/* Modals */
+.edit-modal{
+  position:fixed;inset:0;z-index:100000;
+  background:rgba(10,18,34,.68);backdrop-filter:blur(5px);
+  display:none;align-items:center;justify-content:center;padding:16px;
+}
+.edit-modal.open{display:flex}
+.edit-modal-card{
+  width:min(680px,100%);max-height:92vh;overflow:auto;
+  background:var(--panel,#fff);color:var(--text,#222);
+  border:1px solid var(--line,#ddd);border-radius:var(--radius-lg);
+  padding:26px;box-shadow:var(--shadow-lg);
+}
+.edit-modal-card h2{margin:0 0 12px}
+.edit-modal-card .formgrid{margin-top:14px}
+.edit-modal-card input,.edit-modal-card select{width:100%;box-sizing:border-box}
+.edit-modal-actions{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:20px}
+
+/* Responsive */
+@media(max-width:980px){
+  .layout{grid-template-columns:1fr}
+  aside{padding:10px 12px;overflow:auto}
+  nav{flex-direction:row;gap:6px;min-width:max-content}
+  nav button{width:auto;white-space:nowrap;padding:9px 13px}
+  nav button.active{box-shadow:inset 0 -3px 0 var(--gold)}
+  .navlabel{display:none}
+  main{padding:20px 18px 36px}
+  .grid2{grid-template-columns:1fr}
+}
+@media(max-width:560px){
+  header{padding:0 16px;height:64px}
+  .cards{grid-template-columns:1fr 1fr;gap:10px}
+  .card,.panel{padding:15px;border-radius:14px}
+  .value{font-size:19px}
+  .formgrid{grid-template-columns:1fr}
+  .field.full{grid-column:auto}
+  .topline{align-items:stretch;flex-direction:column}
+  .search-wrap{max-width:100%}
+  .quick-grid{grid-template-columns:1fr}
+}
 </style>
 </head>
 <body><div id="recordEditModal" class="edit-modal" onclick="if(event.target===this)closeRecordEditor()"><div class="edit-modal-card"><div id="recordEditContent"></div></div></div>
 <div id="deviceGate" style="display:none!important" aria-hidden="true"></div>
-<div id="sharedLogin" style="display:none;position:fixed;inset:0;z-index:99999;background:rgba(8,12,24,.96);align-items:center;justify-content:center;padding:20px">
- <div style="width:min(420px,100%);background:#111b2d;border:1px solid #b99550;border-radius:18px;padding:28px;color:#f7f4ed;box-shadow:0 20px 70px #0008">
-  <div style="font-size:13px;letter-spacing:3px;color:#d7b66e;margin-bottom:10px">ROCKJAZZ • ORTAK HESAP</div>
-  <h2 style="margin:0 0 8px">Güvenli Giriş</h2>
-  <p style="color:#b8c1d1;font-size:13px;line-height:1.6">Ortak muhasebe kayıtlarına erişmek için hesabınızla giriş yapın. Bu cihazda oturumunuz açık kalır.</p>
+<div id="sharedLogin" style="display:none;position:fixed;inset:0;z-index:99999;background:radial-gradient(circle at 20% 20%,rgba(25,45,77,.96),rgba(8,14,26,.98));backdrop-filter:blur(10px);align-items:center;justify-content:center;padding:20px">
+ <div style="width:min(430px,100%);background:linear-gradient(180deg,#111d33 0%,#0b1424 100%);border:1px solid rgba(197,155,67,.45);border-radius:20px;padding:32px;color:#f7f4ed;box-shadow:0 28px 80px rgba(0,0,0,.6)">
+  <div style="display:inline-flex;align-items:center;gap:8px;font-size:11px;font-weight:700;letter-spacing:2.6px;color:#e6c57a;background:rgba(197,155,67,.12);border:1px solid rgba(197,155,67,.25);padding:5px 10px;border-radius:999px;margin-bottom:14px">ROCKJAZZ • ORTAK HESAP</div>
+  <h2 style="margin:0 0 8px;color:#fff;font-size:22px">Güvenli Giriş</h2>
+  <p style="color:#a8b6cc;font-size:13px;line-height:1.6;margin:0 0 18px">Ortak muhasebe kayıtlarına erişmek için hesabınızla giriş yapın. Bu cihazda oturumunuz açık kalır.</p>
   <form id="sharedLoginForm">
-   <label style="display:block;margin:16px 0 6px">E-posta</label>
-   <input id="sharedEmail" type="email" autocomplete="username" value="gilter74@gmail.com" required style="width:100%;box-sizing:border-box;padding:13px;border-radius:9px;border:1px solid #526078;background:#0b1424;color:white">
-   <label style="display:block;margin:14px 0 6px">Şifre</label>
-   <input id="sharedPassword" type="password" autocomplete="current-password" required style="width:100%;box-sizing:border-box;padding:13px;border-radius:9px;border:1px solid #526078;background:#0b1424;color:white">
-   <button id="sharedLoginButton" type="submit" style="width:100%;margin-top:18px;padding:13px;border:0;border-radius:9px;background:#c7a45d;color:#111;font-weight:700;cursor:pointer">Giriş Yap</button>
-   <div id="sharedLoginError" style="color:#ffb4a9;font-size:13px;margin-top:12px"></div>
+   <label style="display:block;margin:14px 0 6px;color:#cbd5e1">E-posta</label>
+   <input id="sharedEmail" type="email" autocomplete="username" value="gilter74@gmail.com" required style="width:100%;box-sizing:border-box;padding:12px 14px;border-radius:10px;border:1px solid #334663;background:#0a1220;color:white">
+   <label style="display:block;margin:14px 0 6px;color:#cbd5e1">Şifre</label>
+   <input id="sharedPassword" type="password" autocomplete="current-password" required style="width:100%;box-sizing:border-box;padding:12px 14px;border-radius:10px;border:1px solid #334663;background:#0a1220;color:white">
+   <button id="sharedLoginButton" type="submit" style="width:100%;margin-top:20px;padding:13px;border:0;border-radius:10px;background:linear-gradient(135deg,#d4ab53,#b48a36);color:#0f172a;font-weight:800;cursor:pointer;box-shadow:0 8px 20px rgba(197,155,67,.25)">Giriş Yap</button>
+   <div id="sharedLoginError" style="color:#fda4af;font-size:13px;margin-top:12px"></div>
   </form>
  </div>
 </div>
-<header><div class="brand"><div class="logo">RJ</div><div>ROCKJAZZ <small style="display:block;font-size:10px;letter-spacing:2px">İŞLETME YÖNETİMİ</small></div></div><div><span class="pill" id="syncStatus">Açılıyor…</span></div></header>
+<header><div class="brand"><div class="logo">RJ</div><div>ROCKJAZZ <small style="display:block;font-size:10px;letter-spacing:2.2px">İŞLETME YÖNETİMİ</small></div></div><div><span class="pill" id="syncStatus">Açılıyor…</span></div></header>
 <div class="layout">
 <aside><div class="navlabel">YÖNETİM</div><nav id="nav">
-<button class="active" data-page="dashboard">◫　Genel Bakış</button>
-<button data-page="income">↗　Gelir Yönetimi</button><button data-page="expense">↘　Gider Yönetimi</button>
-<button data-page="stock">▦　Stok Yönetimi</button><button data-page="invoice">▤　Faturadan Stok Ekle</button>
-<div class="navlabel">ANALİZ & KAYIT</div><button data-page="reports">▥　Raporlar</button><button data-page="archive">▣　Aylık Arşiv</button>
-<button data-page="settings">⚙　Ayarlar</button></nav></aside>
+<button class="active" data-page="dashboard"><span>◫</span><span>Genel Bakış</span></button>
+<button data-page="income"><span>↗</span><span>Gelir Yönetimi</span></button>
+<button data-page="expense"><span>↘</span><span>Gider Yönetimi</span></button>
+<button data-page="stock"><span>▦</span><span>Stok Yönetimi</span></button>
+<button data-page="invoice"><span>▤</span><span>Faturadan Stok Ekle</span></button>
+<div class="navlabel">ANALİZ & KAYIT</div>
+<button data-page="reports"><span>▥</span><span>Raporlar</span></button>
+<button data-page="archive"><span>▣</span><span>Aylık Arşiv</span></button>
+<button data-page="settings"><span>⚙</span><span>Ayarlar</span></button></nav></aside>
 <main>
-<div class="topline"><div><h1 id="title">Genel Bakış</h1><div class="sub" id="subtitle">İşletmenizin finansal durumunu tek ekrandan izleyin.</div></div><input id="globalSearch" placeholder="⌕  Tüm kayıtlar içinde ara..." style="max-width:280px"></div>
+<div class="topline"><div><h1 id="title">Genel Bakış</h1><div class="sub" id="subtitle">İşletmenizin finansal durumunu tek ekrandan izleyin.</div></div><div class="search-wrap"><input id="globalSearch" placeholder="⌕  Tüm kayıtlar içinde ara..."></div></div>
 <section id="dashboard" class="page">
 <div class="cards">
-<div class="card"><div class="kpi">USD / TL</div><div class="value" id="dashUsd">—</div><div class="muted" id="dashUsdMeta" style="font-size:11px;margin-top:5px">Kur bilgisi yükleniyor</div></div>
-<div class="card"><div class="kpi">EUR / TL</div><div class="value" id="dashEur">—</div><div class="muted" id="dashEurMeta" style="font-size:11px;margin-top:5px">Kur bilgisi yükleniyor</div></div>
-<div class="card"><div class="kpi">TOPLAM GELİR</div><div class="value positive" id="kIncome">₺0,00</div></div>
-<div class="card"><div class="kpi">TOPLAM GİDER</div><div class="value negative" id="kExpense">₺0,00</div></div>
-<div class="card"><div class="kpi">NET NAKİT FARKI</div><div class="value" id="kNet">₺0,00</div></div>
-<div class="card"><div class="kpi">STOKTAKİ ÜRÜN ADEDİ</div><div class="value" id="kStock">0</div></div></div>
-<div class="panel" style="margin-bottom:16px"><h2>Bu ayın satış ve tahsilat özeti</h2><div class="cards"><div class="card"><div class="kpi">SATILAN MÜZİK ALETİ</div><div class="value" id="dashMusicQty">0 adet</div></div><div class="card"><div class="kpi">SATILAN AKSESUAR</div><div class="value" id="dashAccessoryQty">0 adet</div></div><div class="card"><div class="kpi">DERS ÖDEMESİ YAPAN KİŞİ</div><div class="value" id="dashLessonPayers">0 kişi</div></div><div class="card"><div class="kpi">DERS TAHSİLATI</div><div class="value" id="dashLessonTotal">₺0</div></div><div class="card"><div class="kpi">BU AY GELİR</div><div class="value positive" id="dashMonthIncome">₺0</div></div><div class="card"><div class="kpi">BU AY GİDER</div><div class="value negative" id="dashMonthExpense">₺0</div></div></div></div><div class="actions" style="justify-content:flex-end;margin:-4px 0 16px"><span class="muted" id="dashRateUpdated" style="font-size:12px;align-self:center">Kur bilgisi</span><button class="btn" onclick="fetchLiveRates(true)">↻ Kurları güncelle</button></div>
-<div class="grid2"><div class="panel"><h2>Son 6 ay · Gelir / Gider</h2><canvas id="overviewChart"></canvas></div><div class="panel"><h2>Hızlı İşlemler</h2><div class="actions"><button class="btn primary" onclick="go('income')">+ Gelir ekle</button><button class="btn primary" onclick="go('expense')">+ Gider ekle</button><button class="btn" onclick="go('stock')">+ Stok ürünü</button><button class="btn" onclick="go('invoice')">Fatura okut</button></div><hr style="border:0;border-top:1px solid var(--line);margin:20px 0"><div class="muted">Kayıtlar bu taslakta tarayıcı belleğinde tutulur. Bulut senkronizasyonu Firebase bağlantısı tamamlandığında etkinleştirilecektir.</div></div></div>
+<div class="card kpi-card is-fx"><div class="kpi">USD / TL</div><div class="value" id="dashUsd">—</div><div class="muted" id="dashUsdMeta" style="font-size:11.5px;margin-top:6px">Kur bilgisi yükleniyor</div></div>
+<div class="card kpi-card is-fx"><div class="kpi">EUR / TL</div><div class="value" id="dashEur">—</div><div class="muted" id="dashEurMeta" style="font-size:11.5px;margin-top:6px">Kur bilgisi yükleniyor</div></div>
+<div class="card kpi-card is-income"><div class="kpi">TOPLAM GELİR</div><div class="value positive" id="kIncome">₺0,00</div></div>
+<div class="card kpi-card is-expense"><div class="kpi">TOPLAM GİDER</div><div class="value negative" id="kExpense">₺0,00</div></div>
+<div class="card kpi-card"><div class="kpi">NET NAKİT FARKI</div><div class="value" id="kNet">₺0,00</div></div>
+<div class="card kpi-card is-stock"><div class="kpi">STOKTAKİ ÜRÜN ADEDİ</div><div class="value" id="kStock">0</div></div></div>
+<div class="panel" style="margin-bottom:18px">
+ <div class="panel-head">
+  <h2>Bu ayın satış ve tahsilat özeti</h2>
+  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span class="muted" id="dashRateUpdated" style="font-size:12px">Kur bilgisi</span><button class="btn" onclick="fetchLiveRates(true)">↻ Kurları güncelle</button></div>
+ </div>
+ <div class="cards" style="margin-bottom:0">
+  <div class="card" style="background:var(--soft)"><div class="kpi">SATILAN MÜZİK ALETİ</div><div class="value" id="dashMusicQty">0 adet</div></div>
+  <div class="card" style="background:var(--soft)"><div class="kpi">SATILAN AKSESUAR</div><div class="value" id="dashAccessoryQty">0 adet</div></div>
+  <div class="card" style="background:var(--soft)"><div class="kpi">DERS ÖDEMESİ YAPAN KİŞİ</div><div class="value" id="dashLessonPayers">0 kişi</div></div>
+  <div class="card" style="background:var(--soft)"><div class="kpi">DERS TAHSİLATI</div><div class="value" id="dashLessonTotal">₺0</div></div>
+  <div class="card" style="background:var(--soft)"><div class="kpi">BU AY GELİR</div><div class="value positive" id="dashMonthIncome">₺0</div></div>
+  <div class="card" style="background:var(--soft)"><div class="kpi">BU AY GİDER</div><div class="value negative" id="dashMonthExpense">₺0</div></div>
+ </div>
+</div>
+<div class="grid2"><div class="panel"><h2>Son 6 ay · Gelir / Gider</h2><canvas id="overviewChart"></canvas></div><div class="panel"><h2>Hızlı İşlemler</h2><div class="quick-grid"><button class="btn primary" onclick="go('income')">↗ + Gelir ekle</button><button class="btn primary" onclick="go('expense')">↘ + Gider ekle</button><button class="btn" onclick="go('stock')">▦ + Stok ürünü</button><button class="btn" onclick="go('invoice')">▤ Fatura okut</button></div><hr style="border:0;border-top:1px solid var(--line);margin:20px 0"><div class="muted" style="font-size:12.5px;line-height:1.6">Kayıtlar tarayıcı belleğinde ve bağlı ortak bulut hesabında güvenle tutulur. Raporlar ve Aylık Arşiv üzerinden dilediğiniz zaman Excel, CSV veya JSON yedeği alabilirsiniz.</div></div></div>
 </section>
 <section id="income" class="page hidden"><div class="panel"><h2>Yeni gelir kaydı</h2><div class="formgrid">
 <div class="field"><label>Tarih</label><input type="date" id="inDate"></div><div class="field"><label>Branş</label><select id="inBranch"><option>Müzik Aletleri</option><option>Aksesuarlar</option><option>Dersler</option><option>Diğer</option></select></div>
@@ -371,10 +666,65 @@ function renderDashboardMonth(){
  let music=inc.filter(x=>x.category==='Müzik Aletleri').reduce((s,x)=>s+Number(x.stockQty||1),0),acc=inc.filter(x=>x.category==='Aksesuarlar').reduce((s,x)=>s+Number(x.stockQty||1),0),lesson=inc.filter(x=>x.category==='Dersler'),payers=new Set(lesson.map(x=>{let z=String(x.note||'').match(/(?:ödeyen|odeyen)\s*:\s*([^·,;]+)/i);return z?z[1].trim():String(x.note||'').trim()||x.id}));
  $('dashMusicQty').textContent=music+' adet';$('dashAccessoryQty').textContent=acc+' adet';$('dashLessonPayers').textContent=payers.size+' kişi';$('dashLessonTotal').textContent=money(sum(lesson));$('dashMonthIncome').textContent=money(sum(inc));$('dashMonthExpense').textContent=money(sum(ex));
 }
+function chartCurrencyTooltip(){
+ return {
+  backgroundColor:'rgba(15,29,51,.94)',
+  titleColor:'#f8fafc',
+  bodyColor:'#e2e8f0',
+  borderColor:'rgba(197,155,67,.4)',
+  borderWidth:1,
+  padding:12,
+  cornerRadius:10,
+  displayColors:true,
+  callbacks:{
+   label:ctx=>{
+    let val=ctx.parsed?.y??ctx.parsed?.x??ctx.parsed??0;
+    return (ctx.dataset?.label?ctx.dataset.label+': ':ctx.label?ctx.label+': ':'')+money(val);
+   }
+  }
+ };
+}
+function chartScaleMoney(){
+ return {
+  grid:{color:'rgba(203,213,225,.45)',drawBorder:false},
+  border:{display:false},
+  ticks:{
+   color:'#64748b',
+   font:{size:11,weight:'600'},
+   callback:v=>new Intl.NumberFormat('tr-TR',{style:'currency',currency:'TRY',maximumFractionDigits:0}).format(v)
+  }
+ };
+}
+function chartScaleCategory(){
+ return {
+  grid:{display:false},
+  border:{display:false},
+  ticks:{color:'#475569',font:{size:11.5,weight:'600'}}
+ };
+}
 function drawOverview(){
  renderDashboardMonth();if(!window.Chart)return;let labels=[],income=[],expense=[];
- for(let i=5;i>=0;i--){let d=new Date();d.setDate(1);d.setMonth(d.getMonth()-i);let key=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');labels.push(key);income.push(db.income.filter(x=>x.date.startsWith(key)).reduce((s,x)=>s+Number(x.amount||0),0));expense.push(db.expense.filter(x=>x.date.startsWith(key)).reduce((s,x)=>s+Number(x.amount||0),0))}
- if(window.ov)window.ov.destroy();window.ov=new Chart($('overviewChart'),{type:'bar',data:{labels,datasets:[{label:'Gelir',data:income,backgroundColor:'#24579a'},{label:'Gider',data:expense,backgroundColor:'#c28a2c'}]},options:{responsive:true,plugins:{legend:{position:'bottom'}}}})
+ for(let i=5;i>=0;i--){let d=new Date();d.setDate(1);d.setMonth(d.getMonth()-i);let key=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');labels.push(d.toLocaleDateString('tr-TR',{month:'short',year:'2-digit'}));income.push(db.income.filter(x=>x.date.startsWith(key)).reduce((s,x)=>s+Number(x.amount||0),0));expense.push(db.expense.filter(x=>x.date.startsWith(key)).reduce((s,x)=>s+Number(x.amount||0),0))}
+ const ctx=$('overviewChart').getContext('2d');
+ const incGrad=ctx.createLinearGradient(0,0,0,260);incGrad.addColorStop(0,'#2563eb');incGrad.addColorStop(1,'#1e40af');
+ const expGrad=ctx.createLinearGradient(0,0,0,260);expGrad.addColorStop(0,'#d4ab53');expGrad.addColorStop(1,'#b48a36');
+ if(window.ov)window.ov.destroy();
+ window.ov=new Chart(ctx,{
+  type:'bar',
+  data:{labels,datasets:[
+   {label:'Gelir',data:income,backgroundColor:incGrad,borderRadius:8,borderSkipped:false,barPercentage:.72,categoryPercentage:.68},
+   {label:'Gider',data:expense,backgroundColor:expGrad,borderRadius:8,borderSkipped:false,barPercentage:.72,categoryPercentage:.68}
+  ]},
+  options:{
+   responsive:true,maintainAspectRatio:true,
+   interaction:{mode:'index',intersect:false},
+   plugins:{
+    legend:{position:'bottom',labels:{usePointStyle:true,pointStyle:'circle',padding:16,color:'#334155',font:{size:12,weight:'600'}}},
+    tooltip:chartCurrencyTooltip()
+   },
+   scales:{x:chartScaleCategory(),y:chartScaleMoney()}
+  }
+ });
 }
 function renderReports(){
  let from=$('rFrom').value,to=$('rTo').value,filter=x=>(!from||x.date>=from)&&(!to||x.date<=to),inc=db.income.filter(filter),ex=db.expense.filter(filter),sum=a=>a.reduce((s,x)=>s+Number(x.amount||0),0),a=sum(inc),b=sum(ex);
@@ -386,9 +736,21 @@ function renderReports(){
  $('reportBranchTable').innerHTML=`<table><thead><tr><th>BRANŞ</th><th>KAYIT</th><th>BRÜT GELİR</th><th>KDV</th><th>KDV'SİZ NET</th></tr></thead><tbody>${bn.map(n=>{let rows=inc.filter(x=>x.category===n),vat=sum(rows.map(x=>({amount:incomeVatBreakdown(x).vat}))),net=sum(rows.map(x=>({amount:incomeVatBreakdown(x).net})));return `<tr><td><span class="pill" style="background:${branchColor(n)};color:white">${n}</span></td><td>${rows.length}</td><td>${money(sum(rows))}</td><td>${money(vat)}</td><td>${money(net)}</td></tr>`}).join('')}<tr><th>TOPLAM</th><th>${inc.length}</th><th>${money(a)}</th><th>${money(vatTotal)}</th><th>${money(vatNet+noVatNet)}</th></tr></tbody></table>`;
  $('reportExpenseTable').innerHTML=cats.length?`<table><thead><tr><th>GİDER KALEMİ</th><th>KAYIT</th><th>TOPLAM</th></tr></thead><tbody>${cats.map((n,i)=>`<tr><td>${esc(n)}</td><td>${ex.filter(x=>x.category===n).length}</td><td>${money(cv[i])}</td></tr>`).join('')}<tr><th>TOPLAM</th><th>${ex.length}</th><th>${money(b)}</th></tr></tbody></table>`:'<div class="empty">Gider kaydı yok.</div>';
  if(!window.Chart)return;for(let k of ['br','rp','ec'])if(window[k])window[k].destroy();
- window.br=new Chart($('branchChart'),{type:'doughnut',data:{labels:bn,datasets:[{data:bv,backgroundColor:bn.map(branchColor)}]},options:{plugins:{legend:{position:'bottom'}}}});
- window.ec=new Chart($('expenseCategoryChart'),{type:'bar',data:{labels:cats,datasets:[{label:'Gider',data:cv,backgroundColor:'#c28a2c'}]},options:{indexAxis:'y',plugins:{legend:{display:false}}}});
- window.rp=new Chart($('reportChart'),{type:'bar',data:{labels:['Gelir','Gider','Net'],datasets:[{data:[a,b,a-b],backgroundColor:['#24579a','#c28a2c','#16845b']}]},options:{plugins:{legend:{display:false}}}})
+ window.br=new Chart($('branchChart'),{
+  type:'doughnut',
+  data:{labels:bn,datasets:[{data:bv,backgroundColor:bn.map(branchColor),borderColor:'#ffffff',borderWidth:3,hoverOffset:8}]},
+  options:{cutout:'64%',plugins:{legend:{position:'bottom',labels:{usePointStyle:true,pointStyle:'circle',padding:14,color:'#334155',font:{size:12,weight:'600'}}},tooltip:chartCurrencyTooltip()}}
+ });
+ window.ec=new Chart($('expenseCategoryChart'),{
+  type:'bar',
+  data:{labels:cats,datasets:[{label:'Gider',data:cv,backgroundColor:'#c59b43',borderRadius:6,borderSkipped:false}]},
+  options:{indexAxis:'y',plugins:{legend:{display:false},tooltip:chartCurrencyTooltip()},scales:{x:chartScaleMoney(),y:chartScaleCategory()}}
+ });
+ window.rp=new Chart($('reportChart'),{
+  type:'bar',
+  data:{labels:['Gelir','Gider','Net'],datasets:[{label:'Tutar',data:[a,b,a-b],backgroundColor:['#2563eb','#c59b43',a-b>=0?'#0f9d68':'#dc3e4d'],borderRadius:8,borderSkipped:false,maxBarThickness:72}]},
+  options:{plugins:{legend:{display:false},tooltip:chartCurrencyTooltip()},scales:{x:chartScaleCategory(),y:chartScaleMoney()}}
+ });
 }
 function reportPayload(){let from=$('rFrom').value,to=$('rTo').value,filter=x=>(!from||x.date>=from)&&(!to||x.date<=to),income=db.income.filter(filter),expense=db.expense.filter(filter),sum=a=>a.reduce((s,x)=>s+Number(x.amount||0),0);let byBranch={};income.forEach(x=>byBranch[x.category]=(byBranch[x.category]||0)+Number(x.amount||0));let byExpense={};expense.forEach(x=>byExpense[x.category]=(byExpense[x.category]||0)+Number(x.amount||0));return {meta:{business:db.settings.businessName||'RockJazz',from:from||null,to:to||null,createdAt:new Date().toISOString()},summary:{income:sum(income),expense:sum(expense),net:sum(income)-sum(expense),stockUnits:db.stock.reduce((s,x)=>s+Number(x.qty||0),0),stockCost:db.stock.reduce((s,x)=>s+Number(x.qty||0)*Number(x.tlCost||0),0)},branchIncome:Object.entries(byBranch).map(([branch,total])=>({branch,total})),expenseCategories:Object.entries(byExpense).map(([category,total])=>({category,total})),income,expense,stock:db.stock,stockMovements:db.stockMovements||[]}}
 function exportReport(format){let r=reportPayload(),base='rockjazz-rapor-'+today();if(format==='json'){saveJSON(r,base+'.json');return}if(format==='csv'){let rows=[{Bölüm:'Özet',...r.summary},...r.branchIncome.map(x=>({Bölüm:'Branş geliri',...x})),...r.income.map(x=>({Bölüm:'Gelir',...x})),...r.expense.map(x=>({Bölüm:'Gider',...x}))];saveCSV(rows,base+'.csv');return}saveXLSX({Özet:[r.summary],BranşGeliri:r.branchIncome,Gelir:r.income,Gider:r.expense,Stok:r.stock,AlışHareketleri:r.stockMovements},base+'.xlsx')}
@@ -665,14 +1027,14 @@ fetchLiveRates(false);setInterval(()=>{if(rateMode==='auto')fetchLiveRates(false
  </div>
 </div>
 <style>
-.modal-overlay{position:fixed;inset:0;background:rgba(12,23,40,.58);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px}
-.modal-card{background:#fff;border-radius:16px;padding:20px;width:min(560px,100%);max-height:85vh;overflow:auto;box-shadow:0 20px 60px #0003}
+.modal-overlay{position:fixed;inset:0;background:rgba(10,18,34,.68);backdrop-filter:blur(5px);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px}
+.modal-card{background:#fff;border:1px solid var(--line);border-radius:var(--radius-lg);padding:24px;width:min(560px,100%);max-height:85vh;overflow:auto;box-shadow:var(--shadow-lg)}
 .modal-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:18px}
 .category-add{display:flex;gap:8px;margin-bottom:14px}.category-add input{flex:1}
 .category-list{display:flex;flex-direction:column;gap:8px}
-.category-row{display:flex;align-items:center;gap:8px;border:1px solid #e2e8f0;border-radius:10px;padding:9px}
+.category-row{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--soft);border-radius:12px;padding:10px}
 .category-row input{flex:1}.category-row .btn{white-space:nowrap}
-@media(max-width:520px){.modal-card{padding:14px}.category-row{flex-wrap:wrap}.category-row input{flex-basis:100%}.category-add{flex-wrap:wrap}.category-add button{width:100%}}
+@media(max-width:520px){.modal-card{padding:16px}.category-row{flex-wrap:wrap}.category-row input{flex-basis:100%}.category-add{flex-wrap:wrap}.category-add button{width:100%}}
 </style>
-</body></htmlasync function createCloudBackupFromButton(){let btn=document.querySelector('#archive .btn.primary');if(btn){btn.disabled=true;btn.textContent='Yedek hazırlanıyor…'}try{let item=await createCloudBackup('manual');alert('Bulut yedeği başarıyla tamamlandı: '+item.dateTR+' '+item.time)}catch(e){alert('Bulut yedeği alınamadı: '+e.message)}finally{if(btn){btn.disabled=false;btn.textContent='☁ ŞİMDİ YEDEKLE'}}}
->
+</body>
+</html>
